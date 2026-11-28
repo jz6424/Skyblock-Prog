@@ -325,7 +325,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
 
           <h2 id="money">Money making</h2>
           <p className="muted">
-            The best-paying methods you meet the requirements for, by reported coins an hour.{" "}
+            The best-paying methods you qualify for and can afford to set up, by reported coins an hour.{" "}
             <Link href="/money">See all methods ranked</Link>
           </p>
           <ul className="goals">

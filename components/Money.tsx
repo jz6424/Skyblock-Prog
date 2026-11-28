@@ -62,7 +62,8 @@ export function MethodCard({ status }: { status: MethodStatus }) {
           {method.name}
         </h3>
         <span className="goal-measure">
-          {formatRange(method.rate)} an hour, {formatRange(method.setup)} to set up
+          {formatRange(method.rate)} an hour, {formatRange(method.setup)}
+          {method.setupEstimated && " (est.)"} to set up
         </span>
       </div>
       {status.missing.length > 0 && <p className="goal-blocked">Needs {status.missing.join(" and ")}</p>}
@@ -108,7 +109,10 @@ export function MoneyTable({ methods, sort, base }: { methods: MoneyMethod[]; so
               <MethodDetail method={method} />
             </th>
             <td>{formatRange(method.rate)}</td>
-            <td>{formatRange(method.setup)}</td>
+            <td>
+              {formatRange(method.setup)}
+              {method.setupEstimated && <span className="money-est"> est.</span>}
+            </td>
             <td>{payback(method)}</td>
           </tr>
         ))}

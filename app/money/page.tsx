@@ -18,10 +18,22 @@ export default async function MoneyPage(props: PageProps<"/money">) {
         costs to get started. Click a column heading to re-rank, and open a method to see how to build up to it.
       </p>
       <p className="notice">
-        These are reported figures, not measurements. They come from videos, forum threads and the wiki as of{" "}
+        These are reported figures, not measurements. They come from price trackers, forum threads and the wiki as of{" "}
         {MONEY_DATA_DATE}, they assume good gear and practice, and they move with Bazaar prices. Video-title
-        numbers run high, so each rate is a range and each method lists its sources.
+        numbers run high and no video could be checked, so none are used here. Each rate is a range and each method lists its sources.
+        Setup costs marked &quot;est.&quot; are our own estimates, because no source gave one.
       </p>
+      <nav className="sections money-sort" aria-label="Rank by">
+        <a href="/money?sort=rate" aria-current={sort === "rate" ? "true" : undefined}>
+          Highest coins an hour
+        </a>
+        <a href="/money?sort=setup" aria-current={sort === "setup" ? "true" : undefined}>
+          Cheapest to set up
+        </a>
+        <a href="/money?sort=payback" aria-current={sort === "payback" ? "true" : undefined}>
+          Fastest to pay for itself
+        </a>
+      </nav>
       <MoneyTable methods={sortMethods(MONEY_METHODS, sort)} sort={sort} base="/money" />
     </div>
   );

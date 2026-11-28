@@ -47,20 +47,22 @@ export function methodStatus(method: MoneyMethod, s: PlayerSnapshot): MethodStat
 }
 
 export interface MoneyPlan {
-  /** Best-paying methods the player meets every requirement for. */
+  /** Best-paying methods the player qualifies for and can afford to set up. */
   now: MethodStatus[];
-  /** Better-paying methods that need one or two more requirements. */
+  /** Better-paying methods that need one or two more requirements, or more coins. */
   buildToward: MethodStatus[];
 }
 
 export function buildMoneyPlan(s: PlayerSnapshot): MoneyPlan {
   const ranked = sortMethods(MONEY_METHODS, "rate").map((method) => methodStatus(method, s));
-  const now = ranked.filter((status) => status.missing.length === 0).slice(0, 4);
+  // "Now" means every requirement met and the setup within reach of their coins.
+  const ready = (status: MethodStatus) => status.missing.length === 0 && status.affordable !== false;
+  const now = ranked.filter(ready).slice(0, 4);
   const best = now[0] ? mid(now[0].method.rate) : 0;
   const buildToward = ranked
-    .filter((status) => status.missing.length > 0 && status.missing.length <= 2 && mid(status.method.rate) > best)
+    .filter((status) => !ready(status) && status.missing.length <= 2 && mid(status.method.rate) > best)
     .sort((a, b) => a.missing.length - b.missing.length || mid(b.method.rate) - mid(a.method.rate))
-    .slice(0, 3);
+    .slice(0, 4);
   return { now, buildToward };
 }
 

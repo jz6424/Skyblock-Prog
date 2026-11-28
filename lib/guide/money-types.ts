@@ -20,6 +20,8 @@ export interface MoneyMethod {
   rate: [low: number, high: number];
   /** Setup cost in millions of coins. */
   setup: [low: number, high: number];
+  /** True when no source gave a cost and the range is our own estimate. */
+  setupEstimated: boolean;
   confidence: Confidence;
   what: string;
   /** Hard gates the API can check. */
@@ -61,6 +63,12 @@ export const slayerAt = (boss: SlayerId, level: number, name: string): Requireme
 export const sbLevelAt = (level: number): Requirement => ({
   label: `SkyBlock level ${level}`,
   met: (s) => s.skyblockLevel >= level,
+});
+export const gardenUnlocked: Requirement = { label: "Garden unlocked", met: (s) => s.garden !== null };
+export const riftVisited: Requirement = { label: "Rift entered", met: (s) => s.rift.visited };
+export const slayerTierKilled = (boss: SlayerId, tier: number, name: string): Requirement => ({
+  label: `${name} tier ${tier} killed`,
+  met: (s) => s.slayers[boss].highestTierKilled >= tier,
 });
 export const gardenAt = (level: number): Requirement => ({
   label: `Garden level ${level}`,
