@@ -15,6 +15,7 @@ export function TooltipGoal({ item }: { item: EvaluatedGoal }) {
     <article className={`tooltip stage-${stage.id}`}>
       <h3>{item.goal.title}</h3>
       <p className="tooltip-meta">
+        <span className="dot" />
         {item.goal.area}, {stage.name.toLowerCase()}
       </p>
       <p>{item.goal.why}</p>
@@ -36,13 +37,16 @@ export function GoalItem({ item }: { item: EvaluatedGoal }) {
   return (
     <li className={`goal stage-${stage.id} is-${item.status}`}>
       <div className="goal-head">
-        <h3>{item.goal.title}</h3>
+        <h3>
+          <span className="dot" title={stage.name} />
+          {item.goal.title}
+        </h3>
         <span className="goal-measure">{item.status === "done" ? "Done" : measureText(item)}</span>
       </div>
       {item.status !== "done" && (
         <>
           <Bar value={item.progress} label={`${item.goal.title} progress`} />
-          {item.blockedBy && <p className="goal-blocked">{item.blockedBy}.</p>}
+          {item.blockedBy && <p className="goal-blocked">{item.blockedBy}</p>}
           <p>{item.goal.why}</p>
           <p className="goal-how">{item.goal.how}</p>
           <p className="goal-foot">

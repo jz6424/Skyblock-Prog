@@ -18,7 +18,10 @@ export function StageTrack({ level, current }: { level?: number; current?: Stage
               className={`track-seg stage-${stage.id}${current?.id === stage.id ? " is-current" : ""}`}
               style={{ flexGrow: end - stage.fromLevel }}
             >
-              <span className="track-name">{stage.name}</span>
+              <span className="track-name">
+                <span className="dot" />
+                {stage.name}
+              </span>
               <span className="track-from">{stage.fromLevel}+</span>
             </div>
           );

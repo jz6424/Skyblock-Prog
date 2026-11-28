@@ -34,7 +34,7 @@ export function Fights({ advice }: { advice: FightAdvice[] }) {
               {next ? (
                 <>
                   {next.name}
-                  {next.blockedBy && <span className="goal-blocked">{next.blockedBy}.</span>}
+                  {next.blockedBy && <span className="goal-blocked">{next.blockedBy}</span>}
                 </>
               ) : (
                 <span className="muted">You have the top one</span>

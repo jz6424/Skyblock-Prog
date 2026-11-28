@@ -27,6 +27,15 @@ function UpgradeTip({ id, from, upgrades, gain }: { id: string; from: string; up
   );
 }
 
+/** Lucide "arrow-up", the one icon this page uses. */
+function UpIcon() {
+  return (
+    <svg className="acc-up" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+      <path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function Chip({ entry, prefix, gain, recombobulated }: {
   entry: AccessoryRef & { upgrades: AccessoryRef[] };
   prefix: string;
@@ -42,13 +51,14 @@ function Chip({ entry, prefix, gain, recombobulated }: {
       aria-describedby={hasTip ? tipId : undefined}
     >
       {entry.name}
-      {recombobulated && <span className="acc-mark" title="Recombobulated"> R</span>}
+      {recombobulated && (
+        <span className="acc-mark" title="Recombobulated">
+          R
+        </span>
+      )}
       {hasTip && (
         <>
-          <span className="acc-up" aria-hidden="true">
-            {" "}
-            ▲
-          </span>
+          <UpIcon />
           <UpgradeTip id={tipId} from={entry.name} upgrades={entry.upgrades} gain={gain} />
         </>
       )}
@@ -67,7 +77,7 @@ export function Accessories({ report, dataDate }: { report: AccessoryReport; dat
         in total.
       </p>
       <p className="muted">
-        Accessories marked ▲ have a better version. Hover, focus or tap one to see its upgrades.
+        Accessories marked <UpIcon /> have a better version. Hover, focus or tap one to see its upgrades.
       </p>
 
       {report.toMove.length > 0 && (

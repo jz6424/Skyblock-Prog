@@ -206,7 +206,16 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
 
       <div className="columns">
         <div className="plan">
-          <h2>Do these next</h2>
+          <nav className="sections" aria-label="On this page">
+            <a href="#next">Next goals</a>
+            <a href="#gear">Gear</a>
+            {fights && <a href="#fights">Fight weapons</a>}
+            {fights && <a href="#duplicates">Duplicates</a>}
+            {s.gear && <a href="#accessories">Accessories</a>}
+            <a href="#money">Money</a>
+            <a href="#progress">Progress</a>
+          </nav>
+          <h2 id="next">Do these next</h2>
           {plan.catchUpCount > 0 && (
             <p className="muted">
               {plan.catchUpCount === 1 ? "One goal is" : `${plan.catchUpCount} goals are`} left over from earlier
@@ -228,7 +237,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
 
           {plan.blocked.length > 0 && (
             <>
-              <h2>Waiting on something else</h2>
+              <h2 id="waiting">Waiting on something else</h2>
               <ul className="goals">
                 {plan.blocked.map((item) => (
                   <GoalItem key={item.goal.id} item={item} />
@@ -239,7 +248,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
 
           {(plan.unknown.length > 0 || s.gaps.length > 0) && (
             <>
-              <h2>What we couldn&apos;t see</h2>
+              <h2 id="hidden">What we couldn&apos;t see</h2>
               <ul className="gaps">
                 {s.gaps.map((gap) => (
                   <li key={gap}>{gap}</li>
@@ -254,7 +263,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
             </>
           )}
 
-          <h2>Your gear</h2>
+          <h2 id="gear">Your gear</h2>
           {gear ? (
             <>
               <ul className="gear-cards">
@@ -290,20 +299,20 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
 
           {fights && (
             <>
-              <h2>Best weapon for each fight</h2>
+              <h2 id="fights">Best weapon for each fight</h2>
               <Fights advice={fights} />
               <p className="goal-foot gear-foot">
                 Slayer weapons and their requirements are from Hypixel&apos;s item data. Vampire slayer weapons
                 stay in the Rift and aren&apos;t read.
               </p>
-              <h2>Duplicate gear</h2>
+              <h2 id="duplicates">Duplicate gear</h2>
               <Duplicates items={findDuplicateGear(s.gear!.items)} />
             </>
           )}
 
           {s.gear && (
             <>
-              <h2>Accessories</h2>
+              <h2 id="accessories">Accessories</h2>
               <Accessories
                 report={buildAccessoryReport(s.gear.accessories, s.gear.items)}
                 dataDate={ACCESSORY_DATA_DATE}
@@ -311,7 +320,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
             </>
           )}
 
-          <h2>Money for {plan.stage.name.toLowerCase()}</h2>
+          <h2 id="money">Money for {plan.stage.name.toLowerCase()}</h2>
           <ul className="gaps">
             {plan.stage.money.map((method) => (
               <li key={method}>{method}</li>
@@ -322,12 +331,12 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
             <SourceLinks keys={plan.stage.gearSources} />
           </p>
 
-          <h2>Roadmap progress</h2>
+          <h2 id="progress">Roadmap progress</h2>
           <ul className="stage-list">
             {plan.stages.map(({ stage, done, total }) => (
               <li key={stage.id} className={`stage-${stage.id}`}>
                 <span>{stage.name}</span>
-                <Bar value={done / total} label={`${stage.name} goals done`} tone="var(--stage)" />
+                <Bar value={done / total} label={`${stage.name} goals done`} tone="var(--tone)" />
                 <span>
                   {done} of {total}
                 </span>

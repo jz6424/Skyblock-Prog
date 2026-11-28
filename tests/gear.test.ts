@@ -153,8 +153,8 @@ describe("gear advice", () => {
 
   it("suggests cheap fixes for owned gear", () => {
     const armor = buildGearAdvice(demo(), 2)!.find((a) => a.ladder.id === "armor")!;
-    expect(armor.polish).toContain("Reforge Strong Dragon Boots.");
-    expect(armor.polish).toContain("Add Hot Potato Books (10 each) to Strong Dragon Leggings.");
+    expect(armor.polish).toContain("Reforge Strong Dragon Boots");
+    expect(armor.polish).toContain("Add Hot Potato Books (10 each) to Strong Dragon Leggings");
     expect(armor.polish.some((line) => line.startsWith("Star Strong Dragon Chestplate"))).toBe(true);
   });
 

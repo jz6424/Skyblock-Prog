@@ -320,20 +320,20 @@ function polishFor(ladder: Ladder, owned: OwnedRung, stageIndex: number): string
   const { items, rung } = owned;
   if (!items.length) return out;
   const noReforge = items.filter((item) => !item.reforge);
-  if (noReforge.length) out.push(`Reforge ${list(noReforge.map((item) => item.name))}.`);
+  if (noReforge.length) out.push(`Reforge ${list(noReforge.map((item) => item.name))}`);
   // Books, stars and recombobulators are combat-gear advice; drills don't take them the same way.
   if (ladder.id === "mining") return out;
   const fewBooks = items.filter((item) => item.hotPotatoBooks < 10);
   if (fewBooks.length && rung.stage >= 1) {
-    out.push(`Add Hot Potato Books (10 each) to ${list(fewBooks.map((item) => item.name))}.`);
+    out.push(`Add Hot Potato Books (10 each) to ${list(fewBooks.map((item) => item.name))}`);
   }
   if (rung.starrable) {
     const unstarred = items.filter((item) => (item.stars ?? 0) < 5);
-    if (unstarred.length) out.push(`Star ${list(unstarred.map((item) => item.name))} to 5 with essence.`);
+    if (unstarred.length) out.push(`Star ${list(unstarred.map((item) => item.name))} to 5 with essence`);
   }
   if (stageIndex >= 2 && rung.stage >= 2) {
     const plain = items.filter((item) => !item.recombobulated);
-    if (plain.length) out.push(`Recombobulate ${list(plain.map((item) => item.name))}.`);
+    if (plain.length) out.push(`Recombobulate ${list(plain.map((item) => item.name))}`);
   }
   return out;
 }
