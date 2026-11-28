@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { DEMO_GARDEN, DEMO_GEAR, DEMO_NAME, DEMO_PROFILES, DEMO_UUID } from "../lib/demo/profile";
 import { buildAccessoryReport } from "../lib/guide/accessories";
 import { goalDetail } from "../lib/guide/details";
-import { MONEY_METHODS, buildMoneyPlan, kitCost, methodStatus, setupMillions } from "../lib/guide/money";
+import { MONEY_METHODS, buildMoneyPlan, kitCost, methodStatus } from "../lib/guide/money";
 import { buildMuseumReport } from "../lib/guide/museum";
 import { priceBook } from "../lib/guide/pricing";
 import { GOALS } from "../lib/guide/roadmap";
@@ -55,7 +55,6 @@ describe("setup kits", () => {
       ["Boots", "Mineral Boots", 5e6],
     ]);
     expect(kit.total).toBe(105e6);
-    expect(setupMillions(method("quartz-mining"), prices)).toBe(105);
   });
 
   it("charges nothing for gear the player already owns", () => {
@@ -68,14 +67,20 @@ describe("setup kits", () => {
       ["Scatha pet", true, 0],
       ["Mineral Boots", false, 5e6],
     ]);
-    expect(status.setupLeft).toBe(5);
+    // 5M of a 105M gear list is missing, so the 60M to 250M base scales to that share.
+    expect(status.yourSetup![0]).toBeCloseTo((60 * 5) / 105);
+    expect(status.yourSetup![1]).toBeCloseTo((250 * 5) / 105);
     expect(status.affordable).toBe(true);
   });
 
   it("falls back to the estimate when a slot has no price", () => {
     const kit = kitCost(method("quartz-mining"), book({ MINERAL_BOOTS: 5e6 }))!;
     expect(kit.unpriced).toBe(2);
-    expect(setupMillions(method("quartz-mining"), book({ MINERAL_BOOTS: 5e6 }))).toBe((60 + 250) / 2);
+    // Without full prices the share is counted in slots: the demo player lacks all three.
+    expect(methodStatus(method("quartz-mining"), demo(), book({ MINERAL_BOOTS: 5e6 })).yourSetup).toEqual([60, 250]);
+    const hidden = demo();
+    hidden.gear = null;
+    expect(methodStatus(method("quartz-mining"), hidden, prices).yourSetup).toBeNull();
     expect(kitCost(method("quartz-mining"), null)).toBeNull();
     expect(kitCost(method("foraging"), prices)).toBeNull();
   });
@@ -83,7 +88,7 @@ describe("setup kits", () => {
   it("moves a method into reach once owned gear is counted", () => {
     const s = demo();
     s.skills!.combat.level = 30;
-    s.coins.bank = 10e6;
+    s.coins.bank = 20e6;
     s.coins.purse = 0;
     expect(buildMoneyPlan(s, prices).now.map((x) => x.method.id)).not.toContain("quartz-mining");
     s.gear!.items.push(held("DIVAN_DRILL"));

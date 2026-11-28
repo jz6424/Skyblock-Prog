@@ -23,10 +23,11 @@ export default async function MoneyPage(props: PageProps<"/money">) {
         These are reported figures, not measurements. They come from price trackers, forum threads and the wiki as of{" "}
         {MONEY_DATA_DATE}, they assume good gear and practice, and they move with Bazaar prices. Video-title
         numbers run high and no video could be checked, so none are used here. Each rate is a range and each method lists its sources.
-        Each method shows two setup costs. Base setup is its gear list at today&apos;s lowest Buy It Now and
-        Bazaar prices, for the plain items. Full setup is an estimate of a usable kit with reforges, stars, enchantments and pets levelled, and is our own figure
-        unless marked &quot;reported&quot;.
-        {!prices && " Live prices are still loading, so reload in a minute to see base costs."}
+        Base setup is what a good kit costs from scratch, with reforges, stars, enchantments and levelled pets.
+        It is our own estimate unless marked &quot;reported&quot;. The plain-gear column prices the same gear
+        list bare, at today&apos;s lowest Buy It Now and Bazaar prices. Look up a player to see the setup cost
+        estimated for what they already own.
+        {!prices && " Live prices are still loading, so reload in a minute."}
       </p>
       <nav className="sections money-sort" aria-label="Rank by">
         <a href="/money?sort=rate" aria-current={sort === "rate" ? "true" : undefined}>
@@ -39,7 +40,7 @@ export default async function MoneyPage(props: PageProps<"/money">) {
           Fastest to pay for itself
         </a>
       </nav>
-      <MoneyTable methods={sortMethods(MONEY_METHODS, sort, prices)} sort={sort} base="/money" prices={prices} />
+      <MoneyTable methods={sortMethods(MONEY_METHODS, sort)} sort={sort} base="/money" prices={prices} />
     </div>
   );
 }

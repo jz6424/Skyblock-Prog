@@ -338,7 +338,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
 
           <h2 id="money">Money making</h2>
           <p className="muted">
-            The best-paying methods you qualify for and can afford to set up, by reported coins an hour. Base setup is the plain gear at live prices, minus what you already own. Full setup is the estimate for a finished kit.{" "}
+            The best-paying methods you qualify for and can afford to set up, by reported coins an hour. Base setup is what a good kit costs from scratch. The estimate for you scales that down by the share of the gear list you already own.{" "}
             <Link href="/money">See all methods ranked</Link>
           </p>
           <ul className="goals">

@@ -18,25 +18,18 @@ const CONFIDENCE = {
   low: "One player's claim, or old",
 } as const;
 
-const midRate = (method: MoneyMethod) => (method.rate[0] + method.rate[1]) / 2;
-
-function hoursText(hours: number) {
+export function payback(method: MoneyMethod) {
+  const hours = paybackHours(method);
   if (!Number.isFinite(hours)) return "n/a";
   if (hours < 0.1) return "Under 10 min";
   return hours < 10 ? `${hours.toFixed(1)} h` : `${Math.round(hours)} h`;
 }
 
-export const payback = (method: MoneyMethod, prices: PriceBook | null = null) => hoursText(paybackHours(method, prices));
-
-/** Payback on the estimated full setup rather than the base kit. */
-const estimatedPayback = (method: MoneyMethod) =>
-  hoursText(midRate(method) > 0 ? (method.setup[0] + method.setup[1]) / 2 / midRate(method) : Infinity);
-
 /** The gear a method needs, with what is owned and what each missing piece costs. */
 function Kit({ kit, personal }: { kit: KitCost; personal: boolean }) {
   return (
     <>
-      <p className="steps-list-title">{personal ? "Your setup" : "Setup at live prices"}</p>
+      <p className="steps-list-title">{personal ? "Gear list and what you own" : "Gear list at live prices"}</p>
       <ul className="steps-list kit">
         {kit.lines.map((line) => (
           <li key={line.slot} className={line.owned ? "is-owned" : undefined}>
@@ -48,9 +41,9 @@ function Kit({ kit, personal }: { kit: KitCost; personal: boolean }) {
         ))}
       </ul>
       <p className="steps-note">
-        {personal ? "Left to buy" : "Total"}: {formatCoins(kit.total)}
-        {kit.unpriced > 0 && `, plus ${kit.unpriced} with no live price`}. Lowest Buy It Now prices for the base
-        item, without reforges, stars or enchantments.
+        {personal ? "Plain items left to buy" : "Plain items"}: {formatCoins(kit.total)}
+        {kit.unpriced > 0 && `, plus ${kit.unpriced} with no live price`}. These are lowest Buy It Now prices
+        without reforges, stars or enchantments, which is why a good setup costs more.
       </p>
     </>
   );
@@ -106,16 +99,17 @@ export function MethodCard({ status }: { status: MethodStatus }) {
         <span className="goal-measure">
           {formatRange(method.rate)} an hour
         </span>
-        {status.kit && (
-          <span className="goal-measure">
-            Base setup: {status.kit.total === 0 && status.kit.unpriced === 0 ? "nothing" : formatCoins(status.kit.total)}{" "}
-            left to buy
-            {status.kit.unpriced > 0 &&
-              `, plus ${status.kit.unpriced} item${status.kit.unpriced > 1 ? "s" : ""} with no live price`}
-          </span>
-        )}
         <span className="goal-measure">
-          {method.setupEstimated ? "Estimated" : "Reported"} full setup: {formatRange(method.setup)}
+          Base setup: {formatRange(method.setup)}
+          {method.setupEstimated ? " (est.)" : ""} for a good kit from scratch
+        </span>
+        <span className="goal-measure">
+          Estimated for you:{" "}
+          {status.yourSetup
+            ? status.yourSetup[1] === 0
+              ? "nothing more, you own the whole gear list"
+              : formatRange(status.yourSetup)
+            : "same as base, we could not read your gear"}
         </span>
       </div>
       {status.missing.length > 0 && <p className="goal-blocked">Needs {status.missing.join(" and ")}</p>}
@@ -162,7 +156,7 @@ export function MoneyTable({
           <th scope="col">Method</th>
           {header("rate", "Coins an hour")}
           {header("setup", "Base setup")}
-          <th scope="col">Full setup</th>
+          <th scope="col">Plain gear, live</th>
           {header("payback", "Pays for itself in")}
         </tr>
       </thead>
@@ -185,30 +179,17 @@ export function MoneyTable({
             </th>
             <td>{formatRange(method.rate)}</td>
             <td>
-              {live ? (
-                <>
-                  {formatMillions(kit.total / 1_000_000)}
-                  <span className="money-est"> live</span>
-                </>
-              ) : (
-                <span className="money-est">{kit ? "Not fully priced" : "No gear list"}</span>
-              )}
-            </td>
-            <td>
               {formatRange(method.setup)}
               <span className="money-est">{method.setupEstimated ? " est." : " reported"}</span>
             </td>
             <td>
-              {live && (
-                <>
-                  {payback(method, prices)}
-                  <span className="money-est"> base</span>
-                  <br />
-                </>
+              {live ? (
+                formatMillions(kit.total / 1_000_000)
+              ) : (
+                <span className="money-est">{kit ? "Not fully priced" : "No gear list"}</span>
               )}
-              {estimatedPayback(method)}
-              <span className="money-est"> full</span>
             </td>
+            <td>{payback(method)}</td>
           </tr>
           );
         })}

@@ -73,24 +73,15 @@ export function kitCost(method: MoneyMethod, prices: PriceBook | null, s?: Playe
   };
 }
 
-/** Setup cost in millions: the live kit price when every slot is priced, else the estimate's midpoint. */
-export function setupMillions(method: MoneyMethod, prices: PriceBook | null): number {
-  const kit = kitCost(method, prices);
-  return kit && kit.unpriced === 0 ? kit.total / 1_000_000 : mid(method.setup);
-}
+/** Hours of running the method before it has paid for a good setup bought from scratch. */
+export const paybackHours = (method: MoneyMethod) => (mid(method.rate) > 0 ? mid(method.setup) / mid(method.rate) : Infinity);
 
-/** Hours of running the method before it has paid for its own setup. */
-export const paybackHours = (method: MoneyMethod, prices: PriceBook | null = null) =>
-  mid(method.rate) > 0 ? setupMillions(method, prices) / mid(method.rate) : Infinity;
-
-export function sortMethods(methods: readonly MoneyMethod[], sort: MoneySort, prices: PriceBook | null = null): MoneyMethod[] {
+/** Ranks by the base setup: what a good kit costs from scratch. */
+export function sortMethods(methods: readonly MoneyMethod[], sort: MoneySort): MoneyMethod[] {
   const list = [...methods];
-  const setup = (method: MoneyMethod) => setupMillions(method, prices);
-  if (sort === "setup") return list.sort((a, b) => setup(a) - setup(b) || mid(b.rate) - mid(a.rate));
-  if (sort === "payback") {
-    return list.sort((a, b) => paybackHours(a, prices) - paybackHours(b, prices) || mid(b.rate) - mid(a.rate));
-  }
-  return list.sort((a, b) => mid(b.rate) - mid(a.rate) || setup(a) - setup(b));
+  if (sort === "setup") return list.sort((a, b) => mid(a.setup) - mid(b.setup) || mid(b.rate) - mid(a.rate));
+  if (sort === "payback") return list.sort((a, b) => paybackHours(a) - paybackHours(b) || mid(b.rate) - mid(a.rate));
+  return list.sort((a, b) => mid(b.rate) - mid(a.rate) || mid(a.setup) - mid(b.setup));
 }
 
 export interface MethodStatus {
@@ -103,8 +94,23 @@ export interface MethodStatus {
   affordable: boolean | null;
   /** The kit priced for this player, when prices and inventory are available. */
   kit: KitCost | null;
-  /** Millions of coins left to spend: from the kit when known, else the estimate. */
+  /**
+   * The base setup range scaled down by the share of the kit the player
+   * already owns, in millions. Null when we can't tell what they own.
+   */
+  yourSetup: [low: number, high: number] | null;
+  /** Midpoint of what is left to spend, in millions. */
   setupLeft: number;
+}
+
+/**
+ * Share of a method's kit the player still lacks, by live value where every
+ * slot is priced and by slot count otherwise.
+ */
+function missingShare(method: MoneyMethod, mine: KitCost, prices: PriceBook | null): number {
+  const full = kitCost(method, prices);
+  if (full && full.unpriced === 0 && mine.unpriced === 0 && full.total > 0) return Math.min(1, mine.total / full.total);
+  return mine.lines.filter((line) => !line.owned).length / mine.lines.length;
 }
 
 export function methodStatus(method: MoneyMethod, s: PlayerSnapshot, prices: PriceBook | null = null): MethodStatus {
@@ -117,8 +123,18 @@ export function methodStatus(method: MoneyMethod, s: PlayerSnapshot, prices: Pri
   }
   const coins = s.coins.bank === null ? null : s.coins.purse + s.coins.bank;
   const kit = s.gear ? kitCost(method, prices, s) : null;
-  const setupLeft = kit ? kit.total / 1_000_000 : mid(method.setup);
-  return { method, missing, unknown, kit, setupLeft, affordable: coins === null ? null : coins >= setupLeft * 1_000_000 };
+  const share = kit ? missingShare(method, kit, prices) : null;
+  const yourSetup: [number, number] | null = share === null ? null : [method.setup[0] * share, method.setup[1] * share];
+  const setupLeft = mid(yourSetup ?? method.setup);
+  return {
+    method,
+    missing,
+    unknown,
+    kit,
+    yourSetup,
+    setupLeft,
+    affordable: coins === null ? null : coins >= setupLeft * 1_000_000,
+  };
 }
 
 export interface MoneyPlan {
