@@ -1,0 +1,166 @@
+import { describe, expect, it } from "vitest";
+import { DEMO_GARDEN, DEMO_GEAR, DEMO_NAME, DEMO_PROFILES, DEMO_UUID } from "../lib/demo/profile";
+import { buildAccessoryReport } from "../lib/guide/accessories";
+import { goalDetail } from "../lib/guide/details";
+import { MONEY_METHODS, buildMoneyPlan, kitCost, methodStatus, setupMillions } from "../lib/guide/money";
+import { buildMuseumReport } from "../lib/guide/museum";
+import { priceBook } from "../lib/guide/pricing";
+import { GOALS } from "../lib/guide/roadmap";
+import type { OwnedItem } from "../lib/skyblock/items";
+import { buildSnapshot } from "../lib/skyblock/snapshot";
+
+const book = (entries: Record<string, number>) => priceBook(new Map(Object.entries(entries)), 0);
+const demo = () =>
+  buildSnapshot({
+    player: { uuid: DEMO_UUID, name: DEMO_NAME },
+    profiles: DEMO_PROFILES,
+    profile: DEMO_PROFILES[0],
+    garden: DEMO_GARDEN,
+    gear: { ...DEMO_GEAR, items: [...DEMO_GEAR.items] },
+  });
+const held = (id: string, place: OwnedItem["place"] = "inventory"): OwnedItem => ({
+  id,
+  name: id,
+  place,
+  recombobulated: false,
+  stars: null,
+  reforge: null,
+  hotPotatoBooks: 0,
+});
+const method = (id: string) => MONEY_METHODS.find((m) => m.id === id)!;
+
+describe("price book", () => {
+  it("finds the cheapest pet tier that qualifies", () => {
+    const prices = book({ "PET:SCATHA:RARE": 50, "PET:SCATHA:EPIC": 140, "PET:TIGER:COMMON": 1 });
+    expect(prices.pet("SCATHA")).toBe(50);
+    expect(prices.pet("SCATHA", ["EPIC", "LEGENDARY"])).toBe(140);
+    expect(prices.pet("GRIFFIN")).toBeNull();
+    expect(prices.price("NOPE")).toBeNull();
+  });
+});
+
+describe("setup kits", () => {
+  const prices = book({
+    DIVAN_DRILL: 900e6,
+    TITANIUM_DRILL_1: 40e6,
+    "PET:SCATHA:RARE": 60e6,
+    MINERAL_BOOTS: 5e6,
+  });
+
+  it("prices the cheapest option for each slot", () => {
+    const kit = kitCost(method("quartz-mining"), prices)!;
+    expect(kit.lines.map((l) => [l.slot, l.name, l.cost])).toEqual([
+      ["Drill", "Titanium Drill DR-X355", 40e6],
+      ["Pet", "Scatha pet", 60e6],
+      ["Boots", "Mineral Boots", 5e6],
+    ]);
+    expect(kit.total).toBe(105e6);
+    expect(setupMillions(method("quartz-mining"), prices)).toBe(105);
+  });
+
+  it("charges nothing for gear the player already owns", () => {
+    const s = demo();
+    s.gear!.items.push(held("DIVAN_DRILL", "museum"));
+    s.pets.all.push({ type: "SCATHA", tier: "RARE" });
+    const status = methodStatus(method("quartz-mining"), s, prices);
+    expect(status.kit!.lines.map((l) => [l.name, l.owned, l.cost])).toEqual([
+      ["Divan's Drill", true, 0],
+      ["Scatha pet", true, 0],
+      ["Mineral Boots", false, 5e6],
+    ]);
+    expect(status.setupLeft).toBe(5);
+    expect(status.affordable).toBe(true);
+  });
+
+  it("falls back to the estimate when a slot has no price", () => {
+    const kit = kitCost(method("quartz-mining"), book({ MINERAL_BOOTS: 5e6 }))!;
+    expect(kit.unpriced).toBe(2);
+    expect(setupMillions(method("quartz-mining"), book({ MINERAL_BOOTS: 5e6 }))).toBe((60 + 250) / 2);
+    expect(kitCost(method("quartz-mining"), null)).toBeNull();
+    expect(kitCost(method("foraging"), prices)).toBeNull();
+  });
+
+  it("moves a method into reach once owned gear is counted", () => {
+    const s = demo();
+    s.skills!.combat.level = 30;
+    s.coins.bank = 10e6;
+    s.coins.purse = 0;
+    expect(buildMoneyPlan(s, prices).now.map((x) => x.method.id)).not.toContain("quartz-mining");
+    s.gear!.items.push(held("DIVAN_DRILL"));
+    s.pets.all.push({ type: "SCATHA", tier: "EPIC" });
+    expect(buildMoneyPlan(s, prices).now.map((x) => x.method.id)).toContain("quartz-mining");
+  });
+});
+
+describe("accessory power per coin", () => {
+  const bag = { unique: 1, recombobulated: 0, owned: [{ id: "WOLF_TALISMAN", name: "Wolf Talisman", recombobulated: false }] };
+  const prices = book({ WOLF_RING: 900_000, CANDY_TALISMAN: 500_000, CANDY_RING: 600_000, FEATHER_TALISMAN: 30_000 });
+
+  it("ranks purchases by coins per point of power", () => {
+    const report = buildAccessoryReport(bag, [], prices);
+    const byName = Object.fromEntries(report.bestValue.map((buy) => [buy.name, buy]));
+    // Feather Talisman: Common, 3 power for 30k.
+    expect(report.bestValue[0]).toMatchObject({ name: "Feather Talisman", gain: 3, coinsPerPower: 10_000, from: null });
+    // Wolf Talisman (Uncommon, 5) to Wolf Ring (Rare, 8) adds 3 power.
+    expect(byName["Wolf Ring"]).toMatchObject({ gain: 3, price: 900_000, coinsPerPower: 300_000, from: "Wolf Talisman" });
+    // In the Candy line the Ring (8 power for 600k) beats the Talisman (5 power for 500k).
+    expect(byName["Candy Ring"].coinsPerPower).toBe(75_000);
+    expect(byName["Candy Talisman"]).toBeUndefined();
+    const ratios = report.bestValue.map((buy) => buy.coinsPerPower);
+    expect(ratios).toEqual([...ratios].sort((a, b) => a - b));
+  });
+
+  it("is empty without prices and feeds the goal shopping list with them", () => {
+    expect(buildAccessoryReport(bag, []).bestValue).toEqual([]);
+    const s = demo();
+    const goal = GOALS.find((g) => g.id === "power-500")!;
+    const detail = goalDetail(goal, s, {
+      accessories: buildAccessoryReport(s.gear!.accessories, s.gear!.items, prices),
+      fights: null,
+    });
+    expect(detail.list!.items[0].meta).toMatch(/^\+\d+ power for [\d.]+[KM], [\d.]+K per power/);
+    expect(detail.list!.note).toMatch(/Cheapest coins per power/);
+  });
+});
+
+describe("museum", () => {
+  const prices = book({
+    DARK_CLAYMORE: 300e6,
+    HYPERION: 1000e6,
+    POWER_WITHER_HELMET: 10e6,
+    POWER_WITHER_CHESTPLATE: 20e6,
+    POWER_WITHER_LEGGINGS: 15e6,
+    POWER_WITHER_BOOTS: 5e6,
+  });
+
+  it("counts donations and what an upgrade fills", () => {
+    const empty = buildMuseumReport([], [], null);
+    expect(empty.donated).toBe(0);
+    expect(empty.toBuy.length).toBe(empty.total);
+    // Melon Dicer 2 also fills the first Melon Dicer.
+    const report = buildMuseumReport(["MELON_DICER_2", "NOT_A_MUSEUM_ITEM"], [], null);
+    expect(report.donated).toBe(2);
+    expect(report.xpMissing).toBeLessThan(empty.xpMissing);
+  });
+
+  it("lists owned items that are not donated, and ignores museum copies", () => {
+    const report = buildMuseumReport(["HYPERION"], [held("DARK_CLAYMORE", "ender chest"), held("HYPERION", "museum"), held("GIANTS_SWORD", "museum")], prices);
+    expect(report.ownedNotDonated.map((e) => [e.id, e.where, e.xp])).toEqual([["DARK_CLAYMORE", "ender chest", 30]]);
+    expect(report.toBuy.some((e) => e.id === "DARK_CLAYMORE" || e.id === "HYPERION")).toBe(false);
+  });
+
+  it("ranks purchases by XP per million coins and prices a set as its armor pieces", () => {
+    const report = buildMuseumReport([], [], prices);
+    const claymore = report.toBuy.find((e) => e.id === "DARK_CLAYMORE")!;
+    expect(claymore).toMatchObject({ xp: 30, price: 300e6, xpPerMillion: 0.1 });
+    const necron = report.toBuy.find((e) => e.id === "POWER_WITHER")!;
+    // Its XP includes lower tiers of the same line that the donation also fills.
+    expect(necron).toMatchObject({ name: "Necron's set", price: 50e6 });
+    expect(necron.xp).toBeGreaterThanOrEqual(6);
+    expect(necron.xpPerMillion).toBeCloseTo(necron.xp / 50);
+    const priced = report.toBuy.filter((e) => e.xpPerMillion !== null).map((e) => e.xpPerMillion!);
+    expect(priced).toEqual([...priced].sort((a, b) => b - a));
+    // Unpriced entries come after every priced one.
+    expect(report.toBuy.findIndex((e) => e.price === null)).toBe(priced.length);
+  });
+});

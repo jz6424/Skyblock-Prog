@@ -55,6 +55,8 @@ export interface PlayerSnapshot {
     active: { type: string; tier: string } | null;
     all: { type: string; tier: string }[];
   };
+  /** Ids donated to the Museum; null when the museum could not be read. */
+  museumDonated: string[] | null;
   /** Decoded armor, weapons and tools; null when the Inventory API is off. */
   gear: GearData | null;
   minions: { uniqueCrafts: number };

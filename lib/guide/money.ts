@@ -1,6 +1,7 @@
 import type { PlayerSnapshot } from "../skyblock/types";
 import { MONEY_METHODS } from "./money-data";
-import type { MoneyMethod } from "./money-types";
+import type { KitOption, MoneyMethod } from "./money-types";
+import { setPieces, sumPrices, type PriceBook } from "./pricing";
 
 /**
  * Money-making methods, ranked by coins per hour and by setup cost.
@@ -13,15 +14,83 @@ import type { MoneyMethod } from "./money-types";
 export type MoneySort = "rate" | "setup" | "payback";
 
 const mid = (range: [number, number]) => (range[0] + range[1]) / 2;
+const GOOD_PET_TIERS = ["EPIC", "LEGENDARY", "MYTHIC"];
+
+function optionPrice(option: KitOption, prices: PriceBook): number | null {
+  if (option.kind === "item") return prices.price(option.id);
+  if (option.kind === "set") return sumPrices(prices, setPieces(option.prefix));
+  return prices.pet(option.type, option.tiers ?? GOOD_PET_TIERS);
+}
+
+function ownsOption(option: KitOption, s: PlayerSnapshot): boolean {
+  if (option.kind === "pet") {
+    const tiers = option.tiers ?? GOOD_PET_TIERS;
+    return s.pets.all.some((owned) => owned.type === option.type && tiers.includes(owned.tier));
+  }
+  const ids = new Set(s.gear?.items.map((owned) => owned.id));
+  if (option.kind === "item") return ids.has(option.id);
+  return setPieces(option.prefix).filter((piece) => ids.has(piece)).length >= 3;
+}
+
+export interface KitLine {
+  slot: string;
+  /** What fills the slot: the owned option, or the cheapest one to buy. */
+  name: string;
+  owned: boolean;
+  /** Coins to buy it; 0 when owned, null when no live price exists. */
+  cost: number | null;
+}
+
+export interface KitCost {
+  lines: KitLine[];
+  /** Coins still to spend on priced slots. */
+  total: number;
+  /** Slots with no live price, so the total leaves them out. */
+  unpriced: number;
+}
+
+/**
+ * Price a method's kit from live listings. With a snapshot, slots the
+ * player already fills cost nothing. Returns null without a kit or prices.
+ */
+export function kitCost(method: MoneyMethod, prices: PriceBook | null, s?: PlayerSnapshot): KitCost | null {
+  if (!method.kit || !prices) return null;
+  const lines: KitLine[] = method.kit.map(({ slot, anyOf }) => {
+    const have = s?.gear ? anyOf.find((option) => ownsOption(option, s)) : undefined;
+    if (have) return { slot, name: have.name, owned: true, cost: 0 };
+    const priced = anyOf
+      .map((option) => ({ option, cost: optionPrice(option, prices) }))
+      .filter((entry): entry is { option: KitOption; cost: number } => entry.cost !== null)
+      .sort((a, b) => a.cost - b.cost)[0];
+    return priced
+      ? { slot, name: priced.option.name, owned: false, cost: priced.cost }
+      : { slot, name: anyOf.map((option) => option.name).join(" or "), owned: false, cost: null };
+  });
+  return {
+    lines,
+    total: lines.reduce((sum, line) => sum + (line.cost ?? 0), 0),
+    unpriced: lines.filter((line) => line.cost === null).length,
+  };
+}
+
+/** Setup cost in millions: the live kit price when every slot is priced, else the estimate's midpoint. */
+export function setupMillions(method: MoneyMethod, prices: PriceBook | null): number {
+  const kit = kitCost(method, prices);
+  return kit && kit.unpriced === 0 ? kit.total / 1_000_000 : mid(method.setup);
+}
 
 /** Hours of running the method before it has paid for its own setup. */
-export const paybackHours = (method: MoneyMethod) => (mid(method.rate) > 0 ? mid(method.setup) / mid(method.rate) : Infinity);
+export const paybackHours = (method: MoneyMethod, prices: PriceBook | null = null) =>
+  mid(method.rate) > 0 ? setupMillions(method, prices) / mid(method.rate) : Infinity;
 
-export function sortMethods(methods: readonly MoneyMethod[], sort: MoneySort): MoneyMethod[] {
+export function sortMethods(methods: readonly MoneyMethod[], sort: MoneySort, prices: PriceBook | null = null): MoneyMethod[] {
   const list = [...methods];
-  if (sort === "setup") return list.sort((a, b) => mid(a.setup) - mid(b.setup) || mid(b.rate) - mid(a.rate));
-  if (sort === "payback") return list.sort((a, b) => paybackHours(a) - paybackHours(b) || mid(b.rate) - mid(a.rate));
-  return list.sort((a, b) => mid(b.rate) - mid(a.rate) || mid(a.setup) - mid(b.setup));
+  const setup = (method: MoneyMethod) => setupMillions(method, prices);
+  if (sort === "setup") return list.sort((a, b) => setup(a) - setup(b) || mid(b.rate) - mid(a.rate));
+  if (sort === "payback") {
+    return list.sort((a, b) => paybackHours(a, prices) - paybackHours(b, prices) || mid(b.rate) - mid(a.rate));
+  }
+  return list.sort((a, b) => mid(b.rate) - mid(a.rate) || setup(a) - setup(b));
 }
 
 export interface MethodStatus {
@@ -30,11 +99,15 @@ export interface MethodStatus {
   missing: string[];
   /** Requirements we could not check because of API settings. */
   unknown: string[];
-  /** Setup cost (midpoint) the player can cover from purse plus bank. */
+  /** Whether purse plus bank cover what is left to buy. */
   affordable: boolean | null;
+  /** The kit priced for this player, when prices and inventory are available. */
+  kit: KitCost | null;
+  /** Millions of coins left to spend: from the kit when known, else the estimate. */
+  setupLeft: number;
 }
 
-export function methodStatus(method: MoneyMethod, s: PlayerSnapshot): MethodStatus {
+export function methodStatus(method: MoneyMethod, s: PlayerSnapshot, prices: PriceBook | null = null): MethodStatus {
   const missing: string[] = [];
   const unknown: string[] = [];
   for (const requirement of method.requires) {
@@ -43,7 +116,9 @@ export function methodStatus(method: MoneyMethod, s: PlayerSnapshot): MethodStat
     else if (!met) missing.push(requirement.label);
   }
   const coins = s.coins.bank === null ? null : s.coins.purse + s.coins.bank;
-  return { method, missing, unknown, affordable: coins === null ? null : coins >= mid(method.setup) * 1_000_000 };
+  const kit = s.gear ? kitCost(method, prices, s) : null;
+  const setupLeft = kit ? kit.total / 1_000_000 : mid(method.setup);
+  return { method, missing, unknown, kit, setupLeft, affordable: coins === null ? null : coins >= setupLeft * 1_000_000 };
 }
 
 export interface MoneyPlan {
@@ -53,8 +128,8 @@ export interface MoneyPlan {
   buildToward: MethodStatus[];
 }
 
-export function buildMoneyPlan(s: PlayerSnapshot): MoneyPlan {
-  const ranked = sortMethods(MONEY_METHODS, "rate").map((method) => methodStatus(method, s));
+export function buildMoneyPlan(s: PlayerSnapshot, prices: PriceBook | null = null): MoneyPlan {
+  const ranked = sortMethods(MONEY_METHODS, "rate").map((method) => methodStatus(method, s, prices));
   // "Now" means every requirement met and the setup within reach of their coins.
   const ready = (status: MethodStatus) => status.missing.length === 0 && status.affordable !== false;
   const now = ranked.filter(ready).slice(0, 4);
@@ -72,4 +147,4 @@ export const formatRange = ([low, high]: [number, number]) =>
   low === high ? formatMillions(low) : `${formatMillions(low)} to ${formatMillions(high)}`;
 
 export { MONEY_METHODS };
-export type { Confidence, MoneyMethod, Requirement } from "./money-types";
+export type { Confidence, KitSlot, MoneyMethod, Requirement } from "./money-types";

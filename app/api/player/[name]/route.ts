@@ -3,7 +3,9 @@ import { buildAccessoryReport } from "@/lib/guide/accessories";
 import { buildPlan, type EvaluatedGoal } from "@/lib/guide/engine";
 import { buildFightAdvice } from "@/lib/guide/fights";
 import { buildGearAdvice } from "@/lib/guide/gear";
+import { buildMuseumReport } from "@/lib/guide/museum";
 import { findDuplicateGear } from "@/lib/guide/storage";
+import { loadPrices } from "@/lib/hypixel/prices";
 import { LookupError } from "@/lib/hypixel/client";
 import { loadSnapshot } from "@/lib/lookup";
 
@@ -26,6 +28,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/player/[
   try {
     const snapshot = await loadSnapshot(name, request.nextUrl.searchParams.get("profile") ?? undefined);
     const plan = buildPlan(snapshot);
+    const prices = await loadPrices();
     return Response.json({
       snapshot,
       plan: {
@@ -48,7 +51,12 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/player/[
           },
           polish: advice.polish,
         })) ?? null,
-      accessories: snapshot.gear ? buildAccessoryReport(snapshot.gear.accessories, snapshot.gear.items) : null,
+      accessories: snapshot.gear ? buildAccessoryReport(snapshot.gear.accessories, snapshot.gear.items, prices) : null,
+      museum:
+        snapshot.gear && snapshot.museumDonated
+          ? buildMuseumReport(snapshot.museumDonated, snapshot.gear.items, prices)
+          : null,
+      pricesAt: prices?.at ?? null,
       duplicateGear: snapshot.gear ? findDuplicateGear(snapshot.gear.items) : null,
       fights:
         buildFightAdvice(snapshot)?.map(({ fight, ...rest }) => ({ id: fight.id, title: fight.title, ...rest })) ?? null,

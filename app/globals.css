@@ -237,6 +237,16 @@ ol.goals > .goal h3::after { content: counter(goal); float: right; margin-left: 
 
 .plan h3.sub { margin: 24px 0 0; }
 
+/* Value tables: power per coin and museum XP per coin */
+.value { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; font-size: 15px; }
+.value th, .value td { padding: 8px 16px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+.value td { white-space: nowrap; }
+.value thead th { font-size: 13px; line-height: 20px; font-weight: 400; color: var(--text-2); border-top: 0; background: var(--bg); }
+.value tbody th { font-weight: 500; }
+.value .goal-foot { display: block; font-weight: 400; font-size: 13px; }
+.value td:last-child, .value thead th:last-child { text-align: right; }
+.kit li.is-owned .steps-item { color: var(--accent-ink); }
+
 /* Money ranking table */
 .money { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
 .money th, .money td { padding: 12px 20px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }

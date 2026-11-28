@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { MoneyTable } from "@/components/Money";
 import { MONEY_DATA_DATE } from "@/lib/guide/money-data";
 import { MONEY_METHODS, sortMethods, type MoneySort } from "@/lib/guide/money";
+import { loadPrices } from "@/lib/hypixel/prices";
 
 export const metadata: Metadata = { title: "Money making" };
 
@@ -10,6 +11,7 @@ const SORTS: MoneySort[] = ["rate", "setup", "payback"];
 export default async function MoneyPage(props: PageProps<"/money">) {
   const query = await props.searchParams;
   const sort = SORTS.includes(query.sort as MoneySort) ? (query.sort as MoneySort) : "rate";
+  const prices = await loadPrices();
   return (
     <div className="roadmap">
       <h1>Money making methods</h1>
@@ -21,7 +23,9 @@ export default async function MoneyPage(props: PageProps<"/money">) {
         These are reported figures, not measurements. They come from price trackers, forum threads and the wiki as of{" "}
         {MONEY_DATA_DATE}, they assume good gear and practice, and they move with Bazaar prices. Video-title
         numbers run high and no video could be checked, so none are used here. Each rate is a range and each method lists its sources.
-        Setup costs marked &quot;est.&quot; are our own estimates, because no source gave one.
+        Setup costs marked &quot;live&quot; are the method&apos;s gear at today&apos;s lowest Buy It Now and
+        Bazaar prices. Ones marked &quot;est.&quot; are our own estimates.
+        {!prices && " Live prices are still loading, so reload in a minute to see them."}
       </p>
       <nav className="sections money-sort" aria-label="Rank by">
         <a href="/money?sort=rate" aria-current={sort === "rate" ? "true" : undefined}>
@@ -34,7 +38,7 @@ export default async function MoneyPage(props: PageProps<"/money">) {
           Fastest to pay for itself
         </a>
       </nav>
-      <MoneyTable methods={sortMethods(MONEY_METHODS, sort)} sort={sort} base="/money" />
+      <MoneyTable methods={sortMethods(MONEY_METHODS, sort, prices)} sort={sort} base="/money" prices={prices} />
     </div>
   );
 }

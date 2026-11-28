@@ -2,6 +2,7 @@ import { DUNGEON_XP_STEPS, HOTM_XP_STEPS, SKILL_XP_STEPS, type SkillId, type Sla
 import type { PlayerSnapshot } from "../skyblock/types";
 import type { AccessoryReport, Rarity } from "./accessories";
 import type { FightAdvice } from "./fights";
+import { formatCoins } from "./pricing";
 import type { Goal } from "./roadmap";
 
 /**
@@ -261,7 +262,27 @@ const SLAYER_GOALS: Record<string, SlayerId> = {
 
 const RARITY_ORDER: Rarity[] = ["COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"];
 
-/** Cheapest-looking accessories that together cover the missing power. */
+/** With live prices: the purchases with the lowest coins per power that cover the gap. */
+function pricedList(report: AccessoryReport, needed: number): DetailItem[] {
+  const picked: DetailItem[] = report.toMove.map((entry) => ({
+    name: entry.name,
+    meta: `in your ${entry.where}, move it to your bag`,
+    rarity: entry.rarity,
+  }));
+  let total = report.toMove.reduce((sum, entry) => sum + entry.power, 0);
+  for (const buy of report.bestValue) {
+    if (total >= needed || picked.length >= 30) break;
+    picked.push({
+      name: buy.name,
+      meta: `+${buy.gain} power for ${formatCoins(buy.price)}, ${formatCoins(buy.coinsPerPower)} per power${buy.from ? `, upgrade from ${buy.from}` : ""}`,
+      rarity: buy.rarity,
+    });
+    total += buy.gain;
+  }
+  return picked;
+}
+
+/** Without prices: lowest rarity first as a stand-in for cost. */
 function shoppingList(report: AccessoryReport, needed: number): DetailItem[] {
   const candidates: (DetailItem & { gain: number; order: number })[] = [];
   for (const entry of report.toMove) {
@@ -339,11 +360,14 @@ export function goalDetail(
     if (measure.current !== null && context.accessories) {
       const needed = measure.target - measure.current;
       facts.push(`You need ${fmt.format(needed)} more Accessory Power`);
-      const items = shoppingList(context.accessories, needed);
+      const priced = context.accessories.bestValue.length > 0;
+      const items = priced ? pricedList(context.accessories, needed) : shoppingList(context.accessories, needed);
       if (items.length) {
         list = {
           title: `Accessories that would cover it (${items.length})`,
-          note: "Lowest rarity first, as a stand-in for price. Power values are estimates, so check the Auction House before buying.",
+          note: priced
+            ? "Cheapest coins per power first, from live lowest Buy It Now and Bazaar prices. Power values are estimates."
+            : "Lowest rarity first, as a stand-in for price. Power values are estimates, so check the Auction House before buying.",
           items,
         };
       }

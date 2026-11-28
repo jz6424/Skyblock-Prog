@@ -1,5 +1,14 @@
 import Link from "next/link";
-import { formatRange, paybackHours, type MethodStatus, type MoneyMethod } from "@/lib/guide/money";
+import {
+  formatMillions,
+  formatRange,
+  kitCost,
+  paybackHours,
+  type KitCost,
+  type MethodStatus,
+  type MoneyMethod,
+} from "@/lib/guide/money";
+import { formatCoins, type PriceBook } from "@/lib/guide/pricing";
 import { STAGES } from "@/lib/guide/roadmap";
 
 const KIND = { active: "Active", passive: "Passive", flipping: "Trading" } as const;
@@ -9,15 +18,40 @@ const CONFIDENCE = {
   low: "One player's claim, or old",
 } as const;
 
-export function payback(method: MoneyMethod) {
-  const hours = paybackHours(method);
+export function payback(method: MoneyMethod, prices: PriceBook | null = null) {
+  const hours = paybackHours(method, prices);
   if (!Number.isFinite(hours)) return "n/a";
   if (hours < 0.1) return "Under 10 min";
   return hours < 10 ? `${hours.toFixed(1)} h` : `${Math.round(hours)} h`;
 }
 
+/** The gear a method needs, with what is owned and what each missing piece costs. */
+function Kit({ kit, personal }: { kit: KitCost; personal: boolean }) {
+  return (
+    <>
+      <p className="steps-list-title">{personal ? "Your setup" : "Setup at live prices"}</p>
+      <ul className="steps-list kit">
+        {kit.lines.map((line) => (
+          <li key={line.slot} className={line.owned ? "is-owned" : undefined}>
+            <span className="steps-meta">{line.slot}</span> <span className="steps-item">{line.name}</span>{" "}
+            <span className="steps-meta">
+              {line.owned ? "you own it" : line.cost === null ? "no live price" : formatCoins(line.cost)}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="steps-note">
+        {personal ? "Left to buy" : "Total"}: {formatCoins(kit.total)}
+        {kit.unpriced > 0 && `, plus ${kit.unpriced} with no live price`}. Lowest Buy It Now prices for the base
+        item, without reforges, stars or enchantments.
+      </p>
+    </>
+  );
+}
+
 /** One method opened up: what it is, how to build up to it, and its sources. */
-export function MethodDetail({ method, status }: { method: MoneyMethod; status?: MethodStatus }) {
+export function MethodDetail({ method, status, kit }: { method: MoneyMethod; status?: MethodStatus; kit?: KitCost | null }) {
+  const shownKit = status?.kit ?? kit ?? null;
   return (
     <details className="steps">
       <summary>
@@ -35,6 +69,7 @@ export function MethodDetail({ method, status }: { method: MoneyMethod; status?:
           <li key={step}>{step}</li>
         ))}
       </ol>
+      {shownKit && <Kit kit={shownKit} personal={Boolean(status?.kit)} />}
       {method.caveat && <p className="steps-note">{method.caveat}</p>}
       <p className="steps-note">
         {CONFIDENCE[method.confidence]}. From{" "}
@@ -62,13 +97,26 @@ export function MethodCard({ status }: { status: MethodStatus }) {
           {method.name}
         </h3>
         <span className="goal-measure">
-          {formatRange(method.rate)} an hour, {formatRange(method.setup)}
-          {method.setupEstimated && " (est.)"} to set up
+          {formatRange(method.rate)} an hour,{" "}
+          {status.kit
+            ? `${status.kit.total === 0 && status.kit.unpriced === 0 ? "nothing" : formatCoins(status.kit.total)} left to buy${
+                status.kit.unpriced > 0 ? `, plus ${status.kit.unpriced} item${status.kit.unpriced > 1 ? "s" : ""} with no live price` : ""
+              }`
+            : `${formatRange(method.setup)}${method.setupEstimated ? " (est.)" : ""} to set up`}
         </span>
       </div>
       {status.missing.length > 0 && <p className="goal-blocked">Needs {status.missing.join(" and ")}</p>}
       {status.missing.length === 0 && status.affordable === false && (
-        <p className="goal-blocked">Setup costs more than your purse and bank hold</p>
+        <p className="goal-blocked">What is left to buy costs more than your purse and bank hold</p>
+      )}
+      {status.kit && status.kit.lines.some((line) => line.owned) && (
+        <p className="goal-measure">
+          You already own{" "}
+          {status.kit.lines
+            .filter((line) => line.owned)
+            .map((line) => line.name)
+            .join(", ")}
+        </p>
       )}
       <p>{method.what}</p>
       <MethodDetail method={method} status={status} />
@@ -76,7 +124,17 @@ export function MethodCard({ status }: { status: MethodStatus }) {
   );
 }
 
-export function MoneyTable({ methods, sort, base }: { methods: MoneyMethod[]; sort: string; base: string }) {
+export function MoneyTable({
+  methods,
+  sort,
+  base,
+  prices,
+}: {
+  methods: MoneyMethod[];
+  sort: string;
+  base: string;
+  prices: PriceBook | null;
+}) {
   const header = (key: string, label: string) => (
     <th scope="col" aria-sort={sort === key ? (key === "rate" ? "descending" : "ascending") : undefined}>
       <Link href={`${base}?sort=${key}`} aria-current={sort === key ? "true" : undefined}>
@@ -95,7 +153,10 @@ export function MoneyTable({ methods, sort, base }: { methods: MoneyMethod[]; so
         </tr>
       </thead>
       <tbody>
-        {methods.map((method, index) => (
+        {methods.map((method, index) => {
+          const kit = kitCost(method, prices);
+          const live = kit && kit.unpriced === 0;
+          return (
           <tr key={method.id} className={`stage-${STAGES[method.stage].id}`}>
             <th scope="row">
               <span className="money-rank">{index + 1}</span>
@@ -106,16 +167,17 @@ export function MoneyTable({ methods, sort, base }: { methods: MoneyMethod[]; so
                 {method.confidence === "low" && ", low confidence"}
               </span>
               <span className="money-what">{method.what}</span>
-              <MethodDetail method={method} />
+              <MethodDetail method={method} kit={kit} />
             </th>
             <td>{formatRange(method.rate)}</td>
             <td>
-              {formatRange(method.setup)}
-              {method.setupEstimated && <span className="money-est"> est.</span>}
+              {live ? formatMillions(kit.total / 1_000_000) : formatRange(method.setup)}
+              <span className="money-est">{live ? " live" : method.setupEstimated ? " est." : ""}</span>
             </td>
-            <td>{payback(method)}</td>
+            <td>{payback(method, prices)}</td>
           </tr>
-        ))}
+          );
+        })}
       </tbody>
     </table>
   );

@@ -182,6 +182,14 @@ export function buildSnapshot(input: SnapshotInput): PlayerSnapshot {
   const gear = input.gear ?? readGear(member, input.museum);
   if (!gear) gaps.push("Gear is hidden: the Inventory API setting is turned off, so gear advice is general.");
 
+  const museumItems = input.museum && typeof input.museum.items === "object" ? (input.museum.items as Json) : null;
+  const museumDonated = museumItems
+    ? [
+        ...Object.keys(museumItems),
+        ...(Array.isArray(input.museum!.special) ? (input.museum!.special as Json[]) : []).map((entry) => String(entry.id ?? "")),
+      ].filter(Boolean)
+    : null;
+
   const garden = input.garden
     ? { level: levelFromSteps(num(input.garden, "garden_experience"), GARDEN_XP_STEPS).level }
     : null;
@@ -227,6 +235,7 @@ export function buildSnapshot(input: SnapshotInput): PlayerSnapshot {
       all: pets.map((pet) => ({ type: String(pet.type), tier: String(pet.tier) })),
     },
     gear,
+    museumDonated,
     minions: { uniqueCrafts: crafts.size },
     collectionsStarted: collection
       ? Object.values(collection).filter((amount) => typeof amount === "number" && amount > 0).length

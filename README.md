@@ -48,6 +48,8 @@ few days; apply for a personal key for anything long-running. The key is only us
 | `lib/guide/storage.ts` | Duplicate gear across inventory, wardrobe, ender chest and backpacks |
 | `lib/guide/details.ts` | Steps behind each goal, plus per-player facts and the accessory shopping list |
 | `lib/guide/money.ts`, `money-data.ts` | Money-making methods with reported rates, setup costs and build-up steps, and their ranking |
+| `lib/hypixel/prices.ts`, `lib/guide/pricing.ts` | Live prices: Bazaar plus lowest Buy It Now per item from a full Auction House scan, cached 30 minutes |
+| `lib/guide/museum.ts`, `lib/data/museum.json` | Museum entries not yet donated, free donations, and XP per coin; regenerate data with `node scripts/update-museum.mjs` |
 | `lib/guide/roadmap.ts` | The guide itself as data: stages, goals, gear, sources |
 | `lib/guide/engine.ts` | Evaluates goals against a snapshot and orders the plan |
 | `lib/demo/profile.ts` | Sample profile in the raw API shape |
@@ -68,6 +70,8 @@ target), an optional `blockedBy` prerequisite, a priority and its sources.
   per-rarity table (3/5/8/12/16/22) and are estimates.
 - Unlock requirements (skill gates, Catacombs level per floor, slayer chain, Kuudra reputation)
   come from wiki page summaries. Crystal Hollows at HotM 4 was checked against the wiki page itself.
+- Prices are the lowest Buy It Now listing for the base item (or the Bazaar instant-buy price). A single odd
+  listing can skew one, and reforges, stars and enchantments are not counted.
 - Money-making rates are reported figures read from search summaries of trackers and forum threads, not
   measured. No video could be opened. Most setup costs are our own estimates and are marked "est."
 - Stage boundaries and Accessory Power targets are rules of thumb and are labelled that way in
@@ -78,11 +82,9 @@ target), an optional `blockedBy` prerequisite, a priority and its sources.
 
 - Gear ladders cover combat armor, weapons, mining tools and combat pets only; no farming, fishing
   or mining armor, or equipment pieces
-- Accessory prices
 - Vampire slayer weapons (the Rift inventory is not read); armor and pets per fight
 - Items in island chests and the personal vault are not read (the museum is)
 - Net worth, collections tiers, museum, bestiary, Heart of the Forest goals
-- Live Bazaar and Auction prices
 - Persistent cache or rate-limit handling beyond a 3 minute in-memory cache
 
 Not affiliated with Hypixel or Mojang.

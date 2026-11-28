@@ -32,7 +32,7 @@ describe("ranking", () => {
     expect(byRate).toEqual([...byRate].sort((a, b) => b - a));
     const bySetup = sortMethods(MONEY_METHODS, "setup").map((m) => mid(m.setup));
     expect(bySetup).toEqual([...bySetup].sort((a, b) => a - b));
-    const byPayback = sortMethods(MONEY_METHODS, "payback").map(paybackHours);
+    const byPayback = sortMethods(MONEY_METHODS, "payback").map((m) => paybackHours(m));
     expect(byPayback).toEqual([...byPayback].sort((a, b) => a - b));
     expect(sortMethods(MONEY_METHODS, "rate")[0].id).toBe("kuudra-infernal");
   });

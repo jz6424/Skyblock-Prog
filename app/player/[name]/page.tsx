@@ -5,6 +5,7 @@ import { Duplicates, Fights } from "@/components/Fights";
 import { GearCard } from "@/components/GearCard";
 import { GoalItem, TooltipGoal } from "@/components/GoalCard";
 import { MethodCard } from "@/components/Money";
+import { Museum } from "@/components/Museum";
 import { StageTrack } from "@/components/StageTrack";
 import { Bar, LevelRow, Panel, SearchForm, formatCompact, formatWhole } from "@/components/ui";
 import { ACCESSORY_DATA_DATE, buildAccessoryReport } from "@/lib/guide/accessories";
@@ -13,6 +14,8 @@ import { buildPlan, type EvaluatedGoal } from "@/lib/guide/engine";
 import { buildFightAdvice } from "@/lib/guide/fights";
 import { buildGearAdvice } from "@/lib/guide/gear";
 import { buildMoneyPlan } from "@/lib/guide/money";
+import { MUSEUM_DATA_DATE, buildMuseumReport } from "@/lib/guide/museum";
+import { loadPrices } from "@/lib/hypixel/prices";
 import { findDuplicateGear } from "@/lib/guide/storage";
 import { LookupError } from "@/lib/hypixel/client";
 import { loadSnapshot } from "@/lib/lookup";
@@ -166,8 +169,10 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
   const plan = buildPlan(s);
   const gear = buildGearAdvice(s, plan.stage.index);
   const fights = buildFightAdvice(s);
-  const money = buildMoneyPlan(s);
-  const accessories = s.gear ? buildAccessoryReport(s.gear.accessories, s.gear.items) : null;
+  const prices = await loadPrices();
+  const money = buildMoneyPlan(s, prices);
+  const accessories = s.gear ? buildAccessoryReport(s.gear.accessories, s.gear.items, prices) : null;
+  const museum = s.gear && s.museumDonated ? buildMuseumReport(s.museumDonated, s.gear.items, prices) : null;
   const detail = (item: EvaluatedGoal) => goalDetail(item.goal, s, { accessories, fights });
   const [first, ...rest] = plan.next;
   const base = `/player/${encodeURIComponent(s.demo ? "demo" : s.player.name)}`;
@@ -218,6 +223,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
             {fights && <a href="#fights">Fight weapons</a>}
             {fights && <a href="#duplicates">Duplicates</a>}
             {s.gear && <a href="#accessories">Accessories</a>}
+            {museum && <a href="#museum">Museum</a>}
             <a href="#money">Money</a>
             <a href="#progress">Progress</a>
           </nav>
@@ -323,9 +329,16 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
             </>
           )}
 
+          {museum && (
+            <>
+              <h2 id="museum">Museum</h2>
+              <Museum report={museum} priced={prices !== null} dataDate={MUSEUM_DATA_DATE} />
+            </>
+          )}
+
           <h2 id="money">Money making</h2>
           <p className="muted">
-            The best-paying methods you qualify for and can afford to set up, by reported coins an hour.{" "}
+            The best-paying methods you qualify for and can afford to set up, by reported coins an hour. Setup costs leave out gear you already own.{" "}
             <Link href="/money">See all methods ranked</Link>
           </p>
           <ul className="goals">

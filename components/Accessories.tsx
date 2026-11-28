@@ -1,4 +1,5 @@
 import type { AccessoryRef, AccessoryReport } from "@/lib/guide/accessories";
+import { formatCoins } from "@/lib/guide/pricing";
 
 const rarityName = (rarity: string) => rarity[0] + rarity.slice(1).toLowerCase();
 
@@ -11,7 +12,11 @@ function UpgradeTip({ id, from, upgrades, gain }: { id: string; from: string; up
       <span className="acc-tip-title">{from} upgrades to</span>
       {shown.map((step) => (
         <span key={step.id} className={`acc-step rarity-${step.rarity.toLowerCase()}`}>
-          {step.name} <span className="acc-step-rarity">{rarityName(step.rarity)}</span>
+          {step.name}{" "}
+          <span className="acc-step-rarity">
+            {rarityName(step.rarity)}
+            {step.price !== null && `, ${formatCoins(step.price)}`}
+          </span>
         </span>
       ))}
       {shown.length < upgrades.length && (
@@ -79,6 +84,42 @@ export function Accessories({ report, dataDate }: { report: AccessoryReport; dat
       <p className="muted">
         Accessories marked <UpIcon /> have a better version. Hover, focus or tap one to see its upgrades.
       </p>
+
+      <h3>Best power per coin</h3>
+      {report.bestValue.length > 0 ? (
+        <>
+          <table className="value">
+            <thead>
+              <tr>
+                <th scope="col">Buy</th>
+                <th scope="col">Power</th>
+                <th scope="col">Price</th>
+                <th scope="col">Coins per power</th>
+              </tr>
+            </thead>
+            <tbody>
+              {report.bestValue.slice(0, 15).map((buy) => (
+                <tr key={`${buy.id}-${buy.from}`} className={`rarity-${buy.rarity.toLowerCase()}`}>
+                  <th scope="row">
+                    <span className="dot" />
+                    {buy.name}
+                    {buy.from && <span className="goal-foot">upgrade from {buy.from}</span>}
+                  </th>
+                  <td>+{buy.gain}</td>
+                  <td>{formatCoins(buy.price)}</td>
+                  <td>{formatCoins(buy.coinsPerPower)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="goal-foot">
+            The 15 cheapest ways to add power, out of {report.bestValue.length} priced. Prices are today&apos;s lowest
+            Buy It Now or Bazaar price for the finished accessory, so crafting an upgrade yourself can cost less.
+          </p>
+        </>
+      ) : (
+        <p className="muted">Live prices are still loading. Reload in a minute to see what each point of power costs.</p>
+      )}
 
       {report.toMove.length > 0 && (
         <>

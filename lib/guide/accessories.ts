@@ -1,5 +1,6 @@
 import data from "../data/accessories.json";
 import { placeLabel, type GearData, type OwnedItem } from "../skyblock/items";
+import type { PriceBook } from "./pricing";
 
 /**
  * Compares a player's accessory bag with every accessory in the game.
@@ -29,6 +30,20 @@ export interface AccessoryRef {
   name: string;
   rarity: Rarity;
   power: number;
+  /** Lowest live price in coins; null when unknown or not for sale. */
+  price: number | null;
+}
+
+/** One purchase and the Accessory Power it adds. */
+export interface PowerBuy {
+  id: string;
+  name: string;
+  rarity: Rarity;
+  gain: number;
+  price: number;
+  coinsPerPower: number;
+  /** For upgrades, the accessory it replaces. */
+  from: string | null;
 }
 
 export interface OwnedAccessory extends AccessoryRef {
@@ -64,15 +79,19 @@ export interface AccessoryReport {
   upgradeable: number;
   /** Power still available from upgrades plus missing lines at their best version. */
   powerAvailable: number;
+  /** Every priced purchase, cheapest coins per power first. Empty without prices. */
+  bestValue: PowerBuy[];
 }
 
 const bump = (rarity: Rarity, recombobulated: boolean): Rarity =>
   recombobulated ? RARITIES[Math.min(RARITIES.indexOf(rarity) + 1, RARITIES.length - 1)] : rarity;
 
-function ref(id: string, recombobulated = false): AccessoryRef {
-  const [name, tier] = ITEMS[id];
-  const rarity = bump(tier, recombobulated);
-  return { id, name, rarity, power: POWER[rarity] };
+function makeRef(prices: PriceBook | null) {
+  return (id: string, recombobulated = false): AccessoryRef => {
+    const [name, tier] = ITEMS[id];
+    const rarity = bump(tier, recombobulated);
+    return { id, name, rarity, power: POWER[rarity], price: prices?.price(id) ?? null };
+  };
 }
 
 const byRarityThenName = (a: AccessoryRef, b: AccessoryRef) =>
@@ -86,7 +105,9 @@ const sameLine = (a: string, b: string) =>
 export function buildAccessoryReport(
   accessories: GearData["accessories"],
   storage: readonly OwnedItem[] = [],
+  prices: PriceBook | null = null,
 ): AccessoryReport {
+  const ref = makeRef(prices);
   const ownedIds = new Set(accessories.owned.map((accessory) => accessory.id));
   const bagNames = new Map(accessories.owned.map((accessory) => [accessory.id, accessory.name]));
 
@@ -133,6 +154,7 @@ export function buildAccessoryReport(
         name: accessory.name,
         rarity: "COMMON",
         power: 0,
+        price: null,
         recombobulated: accessory.recombobulated,
         upgrades: [],
         powerGain: 0,
@@ -159,7 +181,26 @@ export function buildAccessoryReport(
 
   const bestPower = (entry: MissingAccessory) => entry.upgrades[entry.upgrades.length - 1]?.power ?? entry.power;
 
+  // Rank every purchase by coins per point of power. In a line, the version with the best ratio wins.
+  const bestValue: PowerBuy[] = [];
+  const offer = (target: AccessoryRef, gain: number, from: string | null) => {
+    if (target.price === null || gain <= 0) return null;
+    return { id: target.id, name: target.name, rarity: target.rarity, gain, price: target.price, coinsPerPower: target.price / gain, from };
+  };
+  const cheapest = (offers: (PowerBuy | null)[]) =>
+    offers.filter((entry): entry is PowerBuy => entry !== null).sort((a, b) => a.coinsPerPower - b.coinsPerPower)[0];
+  for (const entry of missing) {
+    const pick = cheapest([entry, ...entry.upgrades].map((version) => offer(version, version.power, null)));
+    if (pick) bestValue.push(pick);
+  }
+  for (const entry of owned) {
+    const pick = cheapest(entry.upgrades.map((version) => offer(version, version.power - entry.power, entry.name)));
+    if (pick) bestValue.push(pick);
+  }
+  bestValue.sort((a, b) => a.coinsPerPower - b.coinsPerPower || a.name.localeCompare(b.name));
+
   return {
+    bestValue,
     owned: owned.sort((a, b) => Number(b.upgrades.length > 0) - Number(a.upgrades.length > 0) || byRarityThenName(a, b)),
     missing: missing.sort(byRarityThenName),
     toMove: toMove.sort(byRarityThenName),

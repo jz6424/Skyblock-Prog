@@ -10,6 +10,22 @@ export interface Requirement {
   met: (s: PlayerSnapshot) => boolean | null;
 }
 
+/** One way to fill a kit slot: a single item, a 4-piece armor set, or a pet. */
+export type KitOption =
+  | { kind: "item"; id: string; name: string }
+  | { kind: "set"; prefix: string; name: string }
+  | { kind: "pet"; type: string; name: string; tiers?: readonly string[] };
+
+/** A piece of the setup; any one of the options fills it. */
+export interface KitSlot {
+  slot: string;
+  anyOf: KitOption[];
+}
+
+export const item = (id: string, name: string): KitOption => ({ kind: "item", id, name });
+export const armor = (prefix: string, name: string): KitOption => ({ kind: "set", prefix, name });
+export const pet = (type: string, name: string, tiers?: readonly string[]): KitOption => ({ kind: "pet", type, name, tiers });
+
 export interface MoneyMethod {
   id: string;
   name: string;
@@ -24,6 +40,8 @@ export interface MoneyMethod {
   setupEstimated: boolean;
   confidence: Confidence;
   what: string;
+  /** The gear the method needs, checked against what the player owns and priced live. */
+  kit?: KitSlot[];
   /** Hard gates the API can check. */
   requires: Requirement[];
   /** How to get from nothing to running it, in order. */
