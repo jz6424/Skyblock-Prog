@@ -41,6 +41,8 @@ few days; apply for a personal key for anything long-running. The key is only us
 | `lib/skyblock/snapshot.ts` | Turns a raw profile member into a normalised `PlayerSnapshot` |
 | `lib/skyblock/nbt.ts`, `items.ts` | Decode inventory blobs (base64, gzip, NBT) into owned gear |
 | `lib/guide/gear.ts` | Gear ladders per slot and the per-player upgrade advice |
+| `lib/guide/accessories.ts` | Compares the accessory bag with every accessory line: missing ones and available upgrades |
+| `lib/data/accessories.json` | Bundled accessory list and upgrade chains; regenerate with `node scripts/update-accessories.mjs` |
 | `lib/guide/roadmap.ts` | The guide itself as data: stages, goals, gear, sources |
 | `lib/guide/engine.ts` | Evaluates goals against a snapshot and orders the plan |
 | `lib/demo/profile.ts` | Sample profile in the raw API shape |
@@ -56,6 +58,9 @@ target), an optional `blockedBy` prerequisite, a priority and its sources.
   profile had none.
 - **Gear item ids and requirements** in `lib/guide/gear.ts` were checked against the live
   `resources/skyblock/items` endpoint, and the decoder was run against one real profile.
+- **Accessories**: the list is Hypixel's item data (category `ACCESSORY`, minus Rift-only items) and
+  the upgrade chains are from NotEnoughUpdates-REPO `constants/misc.json`. Power gains use the
+  per-rarity table (3/5/8/12/16/22) and are estimates.
 - **Unlock requirements** (skill gates, Catacombs level per floor, slayer chain, Kuudra reputation)
   come from wiki page summaries. Crystal Hollows at HotM 4 was checked against the wiki page itself.
 - **Stage boundaries and Accessory Power targets** are rules of thumb and are labelled that way in
@@ -65,7 +70,8 @@ target), an optional `blockedBy` prerequisite, a priority and its sources.
 ## Not built yet
 
 - Gear ladders cover combat armor, weapons, mining tools and combat pets only; no farming, fishing
-  or mining armor, equipment pieces, or a list of missing accessories
+  or mining armor, or equipment pieces
+- Accessory prices; accessories outside the accessory bag are not counted
 - Items in island chests and the personal vault are not read
 - Net worth, collections tiers, museum, bestiary, Heart of the Forest goals
 - Live Bazaar and Auction prices

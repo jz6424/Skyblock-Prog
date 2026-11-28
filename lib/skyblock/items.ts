@@ -21,7 +21,12 @@ export interface OwnedItem {
 export interface GearData {
   /** Every armor piece, weapon and tool found, most accessible place first. */
   items: OwnedItem[];
-  accessories: { unique: number; recombobulated: number };
+  accessories: {
+    unique: number;
+    recombobulated: number;
+    /** One entry per distinct accessory in the bag. */
+    owned: { id: string; name: string; recombobulated: boolean }[];
+  };
 }
 
 const isCompound = (value: unknown): value is Compound =>
@@ -121,16 +126,19 @@ export function readGear(member: Json): GearData | null {
   }
 
   const bag = readItems(child(child(inventory, "bag_contents"), "talisman_bag"), "inventory");
-  const uniqueAccessories = new Map<string, boolean>();
-  for (const accessory of bag) {
-    uniqueAccessories.set(accessory.id, uniqueAccessories.get(accessory.id) || accessory.recombobulated);
+  const uniqueAccessories = new Map<string, { id: string; name: string; recombobulated: boolean }>();
+  for (const { id, name, recombobulated } of bag) {
+    const seenBefore = uniqueAccessories.get(id);
+    uniqueAccessories.set(id, { id, name, recombobulated: recombobulated || Boolean(seenBefore?.recombobulated) });
   }
+  const owned = [...uniqueAccessories.values()];
 
   return {
     items,
     accessories: {
-      unique: uniqueAccessories.size,
-      recombobulated: [...uniqueAccessories.values()].filter(Boolean).length,
+      unique: owned.length,
+      recombobulated: owned.filter((accessory) => accessory.recombobulated).length,
+      owned,
     },
   };
 }

@@ -112,5 +112,19 @@ export const DEMO_GEAR: GearData = {
     item("END_LEGGINGS", "Ender Leggings", "wardrobe"),
     item("END_BOOTS", "Ender Boots", "wardrobe"),
   ],
-  accessories: { unique: 58, recombobulated: 2 },
+  accessories: {
+    unique: 9,
+    recombobulated: 1,
+    owned: [
+      { id: "WOLF_TALISMAN", name: "Wolf Talisman", recombobulated: false },
+      { id: "CANDY_RING", name: "Candy Ring", recombobulated: false },
+      { id: "FEATHER_ARTIFACT", name: "Feather Artifact", recombobulated: true },
+      { id: "POTION_AFFINITY_TALISMAN", name: "Potion Affinity Talisman", recombobulated: false },
+      { id: "INTIMIDATION_RING", name: "Intimidation Ring", recombobulated: false },
+      { id: "SPEED_TALISMAN", name: "Speed Talisman", recombobulated: false },
+      { id: "ZOMBIE_RING", name: "Zombie Ring", recombobulated: false },
+      { id: "FARMING_TALISMAN", name: "Farming Talisman", recombobulated: false },
+      { id: "VILLAGE_TALISMAN", name: "Village Affinity Talisman", recombobulated: false },
+    ],
+  },
 };

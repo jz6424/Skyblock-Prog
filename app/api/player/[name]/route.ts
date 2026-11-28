@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { buildAccessoryReport } from "@/lib/guide/accessories";
 import { buildPlan, type EvaluatedGoal } from "@/lib/guide/engine";
 import { buildGearAdvice } from "@/lib/guide/gear";
 import { LookupError } from "@/lib/hypixel/client";
@@ -45,6 +46,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/player/[
           },
           polish: advice.polish,
         })) ?? null,
+      accessories: snapshot.gear ? buildAccessoryReport(snapshot.gear.accessories) : null,
     });
   } catch (err) {
     if (err instanceof LookupError) {

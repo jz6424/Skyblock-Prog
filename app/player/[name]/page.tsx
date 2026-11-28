@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Accessories } from "@/components/Accessories";
 import { GearCard } from "@/components/GearCard";
 import { GoalItem, TooltipGoal } from "@/components/GoalCard";
 import { StageTrack } from "@/components/StageTrack";
 import { Bar, LevelRow, Panel, SearchForm, SourceLinks, formatCompact, formatWhole } from "@/components/ui";
+import { ACCESSORY_DATA_DATE, buildAccessoryReport } from "@/lib/guide/accessories";
 import { buildPlan } from "@/lib/guide/engine";
 import { buildGearAdvice } from "@/lib/guide/gear";
 import { LookupError } from "@/lib/hypixel/client";
@@ -257,9 +259,8 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
                 ))}
               </ul>
               <p className="goal-foot gear-foot">
-                {s.gear!.accessories.unique} accessories in your bag, {s.gear!.accessories.recombobulated}{" "}
-                recombobulated. Read from your inventory, wardrobe, ender chest and backpacks; items in chests on
-                your island aren&apos;t visible to the API.
+                Read from your inventory, wardrobe, ender chest and backpacks; items in chests on your island
+                aren&apos;t visible to the API.
               </p>
             </>
           ) : (
@@ -279,6 +280,13 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
                   </div>
                 ))}
               </dl>
+            </>
+          )}
+
+          {s.gear && (
+            <>
+              <h2>Accessories</h2>
+              <Accessories report={buildAccessoryReport(s.gear.accessories)} dataDate={ACCESSORY_DATA_DATE} />
             </>
           )}
 

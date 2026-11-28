@@ -92,7 +92,8 @@ describe("inventory decoding", () => {
     ]);
     expect(gear.items[1]).toMatchObject({ name: "Hyperion", stars: 3, recombobulated: true, reforge: "withered" });
     expect(gear.items[0].name).toBe("Necron's Boots");
-    expect(gear.accessories).toEqual({ unique: 2, recombobulated: 1 });
+    expect(gear.accessories).toMatchObject({ unique: 2, recombobulated: 1 });
+    expect(gear.accessories.owned[0]).toEqual({ id: "BAT_ARTIFACT", name: "Bat Artifact", recombobulated: true });
   });
 });
 

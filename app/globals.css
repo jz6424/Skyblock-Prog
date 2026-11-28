@@ -181,6 +181,44 @@ ol.goals > .goal h3::before { content: counter(goal) ". "; color: var(--ink-soft
 .gear-next { padding-top: 0.5rem; border-top: 1px solid rgb(23 34 44 / 0.2); display: grid; gap: 0.25rem; }
 .gear-next strong { font: 400 1.25rem var(--display); }
 
+/* Accessories: rarity-edged chips; ones with a better version open a tooltip. */
+.rarity-common { --rarity: var(--common); }
+.rarity-uncommon { --rarity: var(--uncommon); }
+.rarity-rare { --rarity: var(--rare); }
+.rarity-epic { --rarity: var(--epic); }
+.rarity-legendary { --rarity: var(--legendary); }
+.rarity-mythic { --rarity: #c2268f; }
+.accessories { display: grid; gap: 0.6rem; }
+.accessories h3 { margin-top: 0.9rem; }
+.acc-list { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.acc {
+  padding: 0.15rem 0.55rem; font-size: 0.95rem; background: var(--cloud);
+  border: 1px solid var(--ink); border-left: 6px solid var(--rarity);
+}
+.acc-list.is-missing .acc { background: transparent; border-style: dashed; border-left-style: solid; }
+.acc.has-tip { cursor: help; }
+.acc.has-tip:hover, .acc.has-tip:focus { color: #fff; background: var(--ink); outline: none; }
+.acc.has-tip:hover .acc-up, .acc.has-tip:focus .acc-up { color: #fff; }
+.acc-up { color: var(--rarity); font-size: 0.75em; }
+.acc-mark { color: var(--ink-soft); font-size: 0.8em; font-weight: 600; }
+/* Positioned against the list so it never runs off the side of the screen. */
+.acc-tip {
+  display: none; position: absolute; left: 0; z-index: 2; width: max-content; max-width: 100%;
+  margin-top: 0.45rem; padding: 0.7rem 0.9rem; gap: 0.25rem;
+  color: var(--void-text); background: var(--void); border: 3px solid var(--void-edge); cursor: default;
+}
+.acc.has-tip:hover > .acc-tip, .acc.has-tip:focus > .acc-tip, .acc.has-tip:focus-within > .acc-tip { display: grid; }
+.acc-tip-title { color: var(--void-soft); font-size: 0.85rem; }
+.acc-step { font: 400 1.25rem var(--display); color: var(--tip-rarity, #fff); }
+.acc-step-rarity { font: 400 0.8rem var(--body); color: var(--void-soft); }
+.acc-step.rarity-common { --tip-rarity: #fff; }
+.acc-step.rarity-uncommon { --tip-rarity: #6fe37a; }
+.acc-step.rarity-rare { --tip-rarity: #8aa2ff; }
+.acc-step.rarity-epic { --tip-rarity: #d98bf2; }
+.acc-step.rarity-legendary { --tip-rarity: #ffc24a; }
+.acc-step.rarity-mythic { --tip-rarity: #ff8fd8; }
+.acc-tip-gain { margin-top: 0.2rem; color: #9fe8a4; font-size: 0.9rem; }
+
 .stage-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .stage-list li { display: grid; grid-template-columns: 9rem 1fr 4.5rem; gap: 0.9rem; align-items: center; }
 .stage-list li span:first-child { font: 400 1.25rem var(--display); color: var(--stage); }
