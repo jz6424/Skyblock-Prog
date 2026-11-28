@@ -1,5 +1,5 @@
 import "server-only";
-import { DEMO_GARDEN, DEMO_NAME, DEMO_PROFILES, DEMO_UUID } from "./demo/profile";
+import { DEMO_GARDEN, DEMO_GEAR, DEMO_NAME, DEMO_PROFILES, DEMO_UUID } from "./demo/profile";
 import { fetchGarden, fetchProfiles, resolvePlayer } from "./hypixel/client";
 import { buildSnapshot, pickProfile } from "./skyblock/snapshot";
 import type { PlayerSnapshot } from "./skyblock/types";
@@ -16,6 +16,7 @@ export async function loadSnapshot(name: string, profileName?: string): Promise<
       profiles: DEMO_PROFILES,
       profile: DEMO_PROFILES[0],
       garden: DEMO_GARDEN,
+      gear: DEMO_GEAR,
       demo: true,
     });
   }

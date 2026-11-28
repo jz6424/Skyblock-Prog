@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GearCard } from "@/components/GearCard";
 import { GoalItem, TooltipGoal } from "@/components/GoalCard";
 import { StageTrack } from "@/components/StageTrack";
 import { Bar, LevelRow, Panel, SearchForm, SourceLinks, formatCompact, formatWhole } from "@/components/ui";
 import { buildPlan } from "@/lib/guide/engine";
+import { buildGearAdvice } from "@/lib/guide/gear";
 import { LookupError } from "@/lib/hypixel/client";
 import { loadSnapshot } from "@/lib/lookup";
 import { DUNGEON_CLASSES, KUUDRA_TIER_NAMES, SKILLS, SLAYERS } from "@/lib/skyblock/constants";
@@ -154,6 +156,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
   }
 
   const plan = buildPlan(s);
+  const gear = buildGearAdvice(s, plan.stage.index);
   const [first, ...rest] = plan.next;
   const base = `/player/${encodeURIComponent(s.demo ? "demo" : s.player.name)}`;
 
@@ -245,23 +248,47 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
             </>
           )}
 
-          <h2>Gear and money for {plan.stage.name.toLowerCase()}</h2>
-          <dl className="gear">
-            {plan.stage.gear.map((row) => (
-              <div key={row.slot}>
-                <dt>{row.slot}</dt>
-                <dd>
-                  {row.pick}
-                  {row.note && <span className="muted"> ({row.note})</span>}
-                </dd>
-              </div>
+          <h2>Your gear</h2>
+          {gear ? (
+            <>
+              <ul className="gear-cards">
+                {gear.map((advice) => (
+                  <GearCard key={advice.ladder.id} advice={advice} />
+                ))}
+              </ul>
+              <p className="goal-foot gear-foot">
+                {s.gear!.accessories.unique} accessories in your bag, {s.gear!.accessories.recombobulated}{" "}
+                recombobulated. Read from your inventory, wardrobe, ender chest and backpacks; items in chests on
+                your island aren&apos;t visible to the API.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="muted">
+                Your inventory is hidden by API settings, so this is the general list for{" "}
+                {plan.stage.name.toLowerCase()}.
+              </p>
+              <dl className="gear">
+                {plan.stage.gear.map((row) => (
+                  <div key={row.slot}>
+                    <dt>{row.slot}</dt>
+                    <dd>
+                      {row.pick}
+                      {row.note && <span className="muted"> ({row.note})</span>}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          )}
+
+          <h2>Money for {plan.stage.name.toLowerCase()}</h2>
+          <ul className="gaps">
+            {plan.stage.money.map((method) => (
+              <li key={method}>{method}</li>
             ))}
-            <div>
-              <dt>Money</dt>
-              <dd>{plan.stage.money.join("; ")}</dd>
-            </div>
-          </dl>
-          <p className="goal-foot">
+          </ul>
+          <p className="goal-foot gear-foot">
             Prices move daily, so check the Bazaar and Auction House before buying.{" "}
             <SourceLinks keys={plan.stage.gearSources} />
           </p>

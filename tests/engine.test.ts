@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEMO_GARDEN, DEMO_NAME, DEMO_PROFILES, DEMO_UUID } from "../lib/demo/profile";
+import { DEMO_GARDEN, DEMO_GEAR, DEMO_NAME, DEMO_PROFILES, DEMO_UUID } from "../lib/demo/profile";
 import { buildPlan, stageForLevel } from "../lib/guide/engine";
 import { GOALS, SOURCES, STAGES } from "../lib/guide/roadmap";
 import {
@@ -17,6 +17,7 @@ const demo = () =>
     profiles: DEMO_PROFILES,
     profile: DEMO_PROFILES[0],
     garden: DEMO_GARDEN,
+    gear: DEMO_GEAR,
     demo: true,
     now: 0,
   });
@@ -72,7 +73,8 @@ describe("snapshot", () => {
     expect(s.skills).toBeNull();
     expect(s.skillAverage).toBeNull();
     expect(s.coins.bank).toBeNull();
-    expect(s.gaps.length).toBeGreaterThanOrEqual(3);
+    expect(s.gear).toBeNull();
+    expect(s.gaps.length).toBeGreaterThanOrEqual(4);
     const plan = buildPlan(s);
     expect(plan.unknown.map((g) => g.goal.id)).toContain("mining-12");
     expect(plan.next.every((g) => g.measure.current !== null)).toBe(true);

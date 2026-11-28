@@ -39,6 +39,8 @@ few days; apply for a personal key for anything long-running. The key is only us
 | `lib/hypixel/client.ts` | Mojang name lookup and Hypixel API calls, with in-memory caching and typed errors |
 | `lib/skyblock/constants.ts` | XP tables for skills, dungeons, slayers, HotM, Garden |
 | `lib/skyblock/snapshot.ts` | Turns a raw profile member into a normalised `PlayerSnapshot` |
+| `lib/skyblock/nbt.ts`, `items.ts` | Decode inventory blobs (base64, gzip, NBT) into owned gear |
+| `lib/guide/gear.ts` | Gear ladders per slot and the per-player upgrade advice |
 | `lib/guide/roadmap.ts` | The guide itself as data: stages, goals, gear, sources |
 | `lib/guide/engine.ts` | Evaluates goals against a snapshot and orders the plan |
 | `lib/demo/profile.ts` | Sample profile in the raw API shape |
@@ -52,6 +54,8 @@ target), an optional `blockedBy` prerequisite, a priority and its sources.
 - **API field paths** were first taken from the SkyCrypt source, then checked against one live
   profile. Heart of the Forest and Kuudra paths have not been seen with real data yet, because that
   profile had none.
+- **Gear item ids and requirements** in `lib/guide/gear.ts` were checked against the live
+  `resources/skyblock/items` endpoint, and the decoder was run against one real profile.
 - **Unlock requirements** (skill gates, Catacombs level per floor, slayer chain, Kuudra reputation)
   come from wiki page summaries. Crystal Hollows at HotM 4 was checked against the wiki page itself.
 - **Stage boundaries and Accessory Power targets** are rules of thumb and are labelled that way in
@@ -60,7 +64,9 @@ target), an optional `blockedBy` prerequisite, a priority and its sources.
 
 ## Not built yet
 
-- Inventory decoding (armor, weapons, accessories), so gear advice is per stage, not per player
+- Gear ladders cover combat armor, weapons, mining tools and combat pets only; no farming, fishing
+  or mining armor, equipment pieces, or a list of missing accessories
+- Items in island chests and the personal vault are not read
 - Net worth, collections tiers, museum, bestiary, Heart of the Forest goals
 - Live Bazaar and Auction prices
 - Persistent cache or rate-limit handling beyond a 3 minute in-memory cache

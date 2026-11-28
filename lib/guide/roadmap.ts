@@ -103,7 +103,7 @@ export const STAGES: readonly Stage[] = [
       "Floor 7, the Glacite Tunnels and higher Kuudra tiers. Slayers move toward level 7 so the tier 5 bosses and their gear open up.",
     gear: [
       { slot: "Armor", pick: "Necron, Storm or Goldor from floor 7; Kuudra sets (Crimson, Aurora, Terror, Fervor)" },
-      { slot: "Weapon", pick: "Giant's Sword; Terminator for archers; Hyperion as the mage goal", note: "Terminator needs Enderman Slayer 7 and Catacombs 27" },
+      { slot: "Weapon", pick: "Giant's Sword; Terminator for archers; Hyperion as the mage goal", note: "Terminator needs Enderman Slayer 7" },
       { slot: "Mining", pick: "DR-X655, then Divan's Drill; Divan armor" },
     ],
     money: ["Kuudra runs", "Glacite and gemstone mining", "Hunting on Galatea"],
@@ -116,7 +116,7 @@ export const STAGES: readonly Stage[] = [
     fromLevel: 300,
     summary: "Master Mode 5 to 7, Infernal Kuudra, and maxing the long systems: HotM 10, slayer 9, every skill.",
     gear: [
-      { slot: "Armor", pick: "Infernal Crimson, Aurora or Terror", note: "Infernal Crimson needs Combat 47" },
+      { slot: "Armor", pick: "Infernal Crimson, Aurora or Terror", note: "Infernal sets need Combat 42" },
       { slot: "Weapon", pick: "Hyperion, Terminator" },
       { slot: "Extras", pick: "Warden Helmet, Golden Dragon or Ender Dragon pet" },
     ],
@@ -631,7 +631,7 @@ export const GOALS: readonly Goal[] = [
     stage: 3,
     area: "Slayers",
     title: "Enderman Slayer 7",
-    why: "With Catacombs 27, this lets you use the Terminator, the end-game bow.",
+    why: "Enderman Slayer 7 is the requirement for the Terminator, the end-game bow.",
     how: "Tier 4 Voidgloom with Necron or Crimson armor and an Atomsplit Katana.",
     measure: slayerLevel("enderman", 7),
     blockedBy: (s) => (s.slayers.wolf.highestTierKilled < 4 ? "Unlock Voidgloom first" : null),

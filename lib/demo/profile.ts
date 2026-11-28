@@ -2,6 +2,8 @@
  * A made-up mid-game profile in the raw Hypixel API shape. It runs through
  * the same parser as live data, so the site works without an API key.
  */
+import type { GearData, OwnedItem } from "../skyblock/items";
+
 export const DEMO_UUID = "00000000000000000000000000000001";
 export const DEMO_NAME = "DemoSteve";
 
@@ -84,3 +86,31 @@ export const DEMO_PROFILES = [
 ] as Record<string, unknown>[];
 
 export const DEMO_GARDEN = { garden_experience: 1_350 } as Record<string, unknown>;
+
+const item = (id: string, name: string, place: OwnedItem["place"], extra: Partial<OwnedItem> = {}): OwnedItem => ({
+  id,
+  name,
+  place,
+  recombobulated: false,
+  stars: null,
+  reforge: null,
+  hotPotatoBooks: 0,
+  ...extra,
+});
+
+/** Demo gear is given already decoded; live profiles go through the NBT reader. */
+export const DEMO_GEAR: GearData = {
+  items: [
+    item("STRONG_DRAGON_HELMET", "Strong Dragon Helmet", "worn", { reforge: "fierce", hotPotatoBooks: 10, stars: 5 }),
+    item("STRONG_DRAGON_CHESTPLATE", "Strong Dragon Chestplate", "worn", { reforge: "fierce", hotPotatoBooks: 10, stars: 3 }),
+    item("STRONG_DRAGON_LEGGINGS", "Strong Dragon Leggings", "worn", { reforge: "fierce", stars: 3 }),
+    item("STRONG_DRAGON_BOOTS", "Strong Dragon Boots", "worn", { stars: 5, hotPotatoBooks: 10 }),
+    item("ASPECT_OF_THE_END", "Aspect of the End", "inventory", { reforge: "sharp", hotPotatoBooks: 10 }),
+    item("MITHRIL_DRILL_1", "Mithril Drill SX-R226", "inventory", { reforge: "fleet" }),
+    item("END_HELMET", "Ender Helmet", "wardrobe"),
+    item("END_CHESTPLATE", "Ender Chestplate", "wardrobe"),
+    item("END_LEGGINGS", "Ender Leggings", "wardrobe"),
+    item("END_BOOTS", "Ender Boots", "wardrobe"),
+  ],
+  accessories: { unique: 58, recombobulated: 2 },
+};

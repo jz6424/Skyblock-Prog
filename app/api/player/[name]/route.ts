@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { buildPlan, type EvaluatedGoal } from "@/lib/guide/engine";
+import { buildGearAdvice } from "@/lib/guide/gear";
 import { LookupError } from "@/lib/hypixel/client";
 import { loadSnapshot } from "@/lib/lookup";
 
@@ -32,6 +33,18 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/player/[
         unknown: plan.unknown.map(plain),
         goals: plan.all.map(plain),
       },
+      gear:
+        buildGearAdvice(snapshot, plan.stage.index)?.map((advice) => ({
+          slot: advice.ladder.title,
+          have: advice.have && { name: advice.have.name, place: advice.have.place },
+          next: advice.next && {
+            label: advice.next.rung.label,
+            picks: advice.next.picks,
+            blockedBy: advice.next.blockedBy,
+            ahead: advice.next.ahead,
+          },
+          polish: advice.polish,
+        })) ?? null,
     });
   } catch (err) {
     if (err instanceof LookupError) {

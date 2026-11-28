@@ -172,6 +172,15 @@ ol.goals > .goal h3::before { content: counter(goal) ". "; color: var(--ink-soft
 .gear dd { margin: 0; }
 .gear + .goal-foot { margin-top: 0.6rem; max-width: 65ch; }
 
+.gear-foot { margin-top: 0.6rem; max-width: 65ch; }
+.gear-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.gear-card { padding: 0.9rem 1rem; background: var(--cloud); border: var(--edge); display: grid; gap: 0.4rem; }
+.gear-card h3 { font-size: 1.5rem; }
+.gear-have { font-weight: 600; }
+.gear-card ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.2rem; }
+.gear-next { padding-top: 0.5rem; border-top: 1px solid rgb(23 34 44 / 0.2); display: grid; gap: 0.25rem; }
+.gear-next strong { font: 400 1.25rem var(--display); }
+
 .stage-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .stage-list li { display: grid; grid-template-columns: 9rem 1fr 4.5rem; gap: 0.9rem; align-items: center; }
 .stage-list li span:first-child { font: 400 1.25rem var(--display); color: var(--stage); }

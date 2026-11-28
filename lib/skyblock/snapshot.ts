@@ -15,6 +15,7 @@ import {
   type SkillId,
   type SlayerId,
 } from "./constants";
+import { readGear, type GearData } from "./items";
 import type { PlayerSnapshot, ProfileRef, SlayerProgress } from "./types";
 
 type Json = Record<string, unknown>;
@@ -90,6 +91,8 @@ export interface SnapshotInput {
   profiles: Json[];
   profile: Json;
   garden?: Json | null;
+  /** Pre-decoded gear, used by the demo profile instead of NBT blobs. */
+  gear?: GearData;
   demo?: boolean;
   now?: number;
 }
@@ -174,6 +177,9 @@ export function buildSnapshot(input: SnapshotInput): PlayerSnapshot {
     gaps.push("Accessory Power is unknown: the accessory bag has never been opened, or the API hides it.");
   }
 
+  const gear = input.gear ?? readGear(member);
+  if (!gear) gaps.push("Gear is hidden: the Inventory API setting is turned off, so gear advice is general.");
+
   const garden = input.garden
     ? { level: levelFromSteps(num(input.garden, "garden_experience"), GARDEN_XP_STEPS).level }
     : null;
@@ -216,7 +222,9 @@ export function buildSnapshot(input: SnapshotInput): PlayerSnapshot {
     pets: {
       count: pets.length,
       active: activePet ? { type: String(activePet.type), tier: String(activePet.tier) } : null,
+      all: pets.map((pet) => ({ type: String(pet.type), tier: String(pet.tier) })),
     },
+    gear,
     minions: { uniqueCrafts: crafts.size },
     collectionsStarted: collection
       ? Object.values(collection).filter((amount) => typeof amount === "number" && amount > 0).length

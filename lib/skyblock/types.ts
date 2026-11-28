@@ -1,4 +1,5 @@
 import type { DungeonClass, LevelInfo, SkillId, SlayerId } from "./constants";
+import type { GearData } from "./items";
 
 export interface ProfileRef {
   id: string;
@@ -49,7 +50,13 @@ export interface PlayerSnapshot {
   fairySouls: number;
   /** Accessory Power (formerly Magical Power); null if never computed. */
   accessoryPower: number | null;
-  pets: { count: number; active: { type: string; tier: string } | null };
+  pets: {
+    count: number;
+    active: { type: string; tier: string } | null;
+    all: { type: string; tier: string }[];
+  };
+  /** Decoded armor, weapons and tools; null when the Inventory API is off. */
+  gear: GearData | null;
   minions: { uniqueCrafts: number };
   /** Number of collections with at least one item; null when the API is off. */
   collectionsStarted: number | null;
