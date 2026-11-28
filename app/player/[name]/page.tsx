@@ -4,13 +4,15 @@ import { Accessories } from "@/components/Accessories";
 import { Duplicates, Fights } from "@/components/Fights";
 import { GearCard } from "@/components/GearCard";
 import { GoalItem, TooltipGoal } from "@/components/GoalCard";
+import { MethodCard } from "@/components/Money";
 import { StageTrack } from "@/components/StageTrack";
-import { Bar, LevelRow, Panel, SearchForm, SourceLinks, formatCompact, formatWhole } from "@/components/ui";
+import { Bar, LevelRow, Panel, SearchForm, formatCompact, formatWhole } from "@/components/ui";
 import { ACCESSORY_DATA_DATE, buildAccessoryReport } from "@/lib/guide/accessories";
 import { goalDetail } from "@/lib/guide/details";
 import { buildPlan, type EvaluatedGoal } from "@/lib/guide/engine";
 import { buildFightAdvice } from "@/lib/guide/fights";
 import { buildGearAdvice } from "@/lib/guide/gear";
+import { buildMoneyPlan } from "@/lib/guide/money";
 import { findDuplicateGear } from "@/lib/guide/storage";
 import { LookupError } from "@/lib/hypixel/client";
 import { loadSnapshot } from "@/lib/lookup";
@@ -164,6 +166,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
   const plan = buildPlan(s);
   const gear = buildGearAdvice(s, plan.stage.index);
   const fights = buildFightAdvice(s);
+  const money = buildMoneyPlan(s);
   const accessories = s.gear ? buildAccessoryReport(s.gear.accessories, s.gear.items) : null;
   const detail = (item: EvaluatedGoal) => goalDetail(item.goal, s, { accessories, fights });
   const [first, ...rest] = plan.next;
@@ -320,16 +323,26 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
             </>
           )}
 
-          <h2 id="money">Money for {plan.stage.name.toLowerCase()}</h2>
-          <ul className="gaps">
-            {plan.stage.money.map((method) => (
-              <li key={method}>{method}</li>
+          <h2 id="money">Money making</h2>
+          <p className="muted">
+            The best-paying methods you meet the requirements for, by reported coins an hour.{" "}
+            <Link href="/money">See all methods ranked</Link>
+          </p>
+          <ul className="goals">
+            {money.now.map((status) => (
+              <MethodCard key={status.method.id} status={status} />
             ))}
           </ul>
-          <p className="goal-foot gear-foot">
-            Prices move daily, so check the Bazaar and Auction House before buying.{" "}
-            <SourceLinks keys={plan.stage.gearSources} />
-          </p>
+          {money.buildToward.length > 0 && (
+            <>
+              <h3 className="sub">Worth building toward</h3>
+              <ul className="goals">
+                {money.buildToward.map((status) => (
+                  <MethodCard key={status.method.id} status={status} />
+                ))}
+              </ul>
+            </>
+          )}
 
           <h2 id="progress">Roadmap progress</h2>
           <ul className="stage-list">

@@ -20,6 +20,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Link>
           <nav>
             <Link href="/roadmap">Full roadmap</Link>
+            <Link href="/money">Money making</Link>
             <Link href="/about">How it works</Link>
           </nav>
         </header>

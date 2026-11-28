@@ -1,0 +1,68 @@
+import type { SkillId, SlayerId } from "../skyblock/constants";
+import type { PlayerSnapshot } from "../skyblock/types";
+
+/** Types and requirement helpers shared by the money data and its ranking. */
+
+export type Confidence = "high" | "medium" | "low";
+
+export interface Requirement {
+  label: string;
+  met: (s: PlayerSnapshot) => boolean | null;
+}
+
+export interface MoneyMethod {
+  id: string;
+  name: string;
+  /** Earliest stage index it suits (0 early .. 4 end). */
+  stage: number;
+  kind: "active" | "passive" | "flipping";
+  /** Coins per hour, in millions. Passive methods are converted from per day. */
+  rate: [low: number, high: number];
+  /** Setup cost in millions of coins. */
+  setup: [low: number, high: number];
+  confidence: Confidence;
+  what: string;
+  /** Hard gates the API can check. */
+  requires: Requirement[];
+  /** How to get from nothing to running it, in order. */
+  buildUp: string[];
+  caveat?: string;
+  sources: { label: string; url: string }[];
+}
+
+export const skillAt = (skill: SkillId, level: number, name: string): Requirement => ({
+  label: `${name} ${level}`,
+  met: (s) => (s.skills ? s.skills[skill].level >= level : null),
+});
+export const hotmAt = (tier: number): Requirement => ({
+  label: `Heart of the Mountain ${tier}`,
+  met: (s) => s.mining.hotm.level >= tier,
+});
+export const cataAt = (level: number): Requirement => ({
+  label: `Catacombs ${level}`,
+  met: (s) => s.dungeons.catacombs.level >= level,
+});
+export const floorCleared = (floor: number): Requirement => ({
+  label: `Floor ${floor} cleared`,
+  met: (s) => s.dungeons.highestFloor >= floor,
+});
+export const masterCleared = (floor: number): Requirement => ({
+  label: `Master Mode ${floor} cleared`,
+  met: (s) => s.dungeons.highestMasterFloor >= floor,
+});
+export const kuudraCleared = (tier: number, name: string): Requirement => ({
+  label: `${name} Kuudra cleared`,
+  met: (s) => s.crimsonIsle.kuudraTier >= tier,
+});
+export const slayerAt = (boss: SlayerId, level: number, name: string): Requirement => ({
+  label: `${name} Slayer ${level}`,
+  met: (s) => s.slayers[boss].level >= level,
+});
+export const sbLevelAt = (level: number): Requirement => ({
+  label: `SkyBlock level ${level}`,
+  met: (s) => s.skyblockLevel >= level,
+});
+export const gardenAt = (level: number): Requirement => ({
+  label: `Garden level ${level}`,
+  met: (s) => (s.garden ? s.garden.level >= level : false),
+});

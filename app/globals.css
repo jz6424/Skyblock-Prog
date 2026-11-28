@@ -235,6 +235,21 @@ ol.goals > .goal h3::after { content: counter(goal); float: right; margin-left: 
 .tooltip .steps-list .rarity-legendary { --tone: #ffc24a; }
 .tooltip .steps-list .dot { background: var(--tone); }
 
+.plan h3.sub { margin: 24px 0 0; }
+
+/* Money ranking table */
+.money { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; }
+.money th, .money td { padding: 12px 20px; text-align: left; vertical-align: top; border-top: 1px solid var(--line); }
+.money td { white-space: nowrap; font-weight: 500; }
+.money thead th { font-size: 14px; line-height: 20px; font-weight: 400; color: var(--text-2); border-top: 0; background: var(--bg); white-space: nowrap; }
+.money thead a { color: inherit; }
+.money thead a[aria-current] { color: var(--text); font-weight: 500; text-decoration: none; }
+.money tbody th { font-weight: 500; }
+.money-rank { display: inline-block; min-width: 28px; color: var(--text-3); font-weight: 400; }
+.money .goal-foot, .money-what { display: block; padding-left: 44px; font-weight: 400; }
+.money-what { margin-top: 4px; font-size: 15px; max-width: 64ch; }
+.money .steps { padding-left: 44px; margin-top: 4px; font-weight: 400; max-width: 72ch; }
+
 .gaps { margin: 0; padding-left: 20px; max-width: 68ch; display: grid; gap: 8px; }
 
 .gear { margin: 0; display: grid; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
@@ -357,6 +372,13 @@ code { padding: 0 4px; font-size: 14px; background: var(--sunken); border-radius
   .roadmap-stage thead, .fights thead { display: none; }
   .roadmap-stage td, .fights td { border-top: 0; padding-top: 0; }
   .fights td:nth-child(2)::before { content: "Your best: "; color: var(--text-3); }
+  .money, .money tbody, .money tr, .money td, .money tbody th { display: block; width: auto; }
+  .money thead { display: none; }
+  .money td { border-top: 0; padding-top: 0; white-space: normal; }
+  .money td:nth-child(2)::before { content: "An hour: "; color: var(--text-3); font-weight: 400; }
+  .money td:nth-child(3)::before { content: "Setup: "; color: var(--text-3); font-weight: 400; }
+  .money td:nth-child(4)::before { content: "Pays for itself in: "; color: var(--text-3); font-weight: 400; }
+  .money .goal-foot, .money-what, .money .steps { padding-left: 0; }
   .fights td:nth-child(3)::before { content: "Next up: "; color: var(--text-3); }
   .gear > div { grid-template-columns: 1fr; gap: 0; }
   .stage-list li { grid-template-columns: 1fr 72px; }
