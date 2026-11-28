@@ -389,8 +389,10 @@ code { padding: 0 4px; font-size: 14px; background: var(--sunken); border-radius
   .money thead { display: none; }
   .money td { border-top: 0; padding-top: 0; white-space: normal; }
   .money td:nth-child(2)::before { content: "An hour: "; color: var(--text-3); font-weight: 400; }
-  .money td:nth-child(3)::before { content: "Setup: "; color: var(--text-3); font-weight: 400; }
-  .money td:nth-child(4)::before { content: "Pays for itself in: "; color: var(--text-3); font-weight: 400; }
+  .money td:nth-child(3)::before { content: "Base setup: "; color: var(--text-3); font-weight: 400; }
+  .money td:nth-child(4)::before { content: "Full setup: "; color: var(--text-3); font-weight: 400; }
+  .money td:nth-child(5)::before { content: "Pays for itself in: "; color: var(--text-3); font-weight: 400; }
+  .money td br { display: none; }
   .money .goal-foot, .money-what, .money .steps { padding-left: 0; }
   .fights td:nth-child(3)::before { content: "Next up: "; color: var(--text-3); }
   .gear > div { grid-template-columns: 1fr; gap: 0; }

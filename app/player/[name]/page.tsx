@@ -338,7 +338,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
 
           <h2 id="money">Money making</h2>
           <p className="muted">
-            The best-paying methods you qualify for and can afford to set up, by reported coins an hour. Setup costs leave out gear you already own.{" "}
+            The best-paying methods you qualify for and can afford to set up, by reported coins an hour. Base setup is the plain gear at live prices, minus what you already own. Full setup is the estimate for a finished kit.{" "}
             <Link href="/money">See all methods ranked</Link>
           </p>
           <ul className="goals">

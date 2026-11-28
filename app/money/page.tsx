@@ -23,16 +23,17 @@ export default async function MoneyPage(props: PageProps<"/money">) {
         These are reported figures, not measurements. They come from price trackers, forum threads and the wiki as of{" "}
         {MONEY_DATA_DATE}, they assume good gear and practice, and they move with Bazaar prices. Video-title
         numbers run high and no video could be checked, so none are used here. Each rate is a range and each method lists its sources.
-        Setup costs marked &quot;live&quot; are the method&apos;s gear at today&apos;s lowest Buy It Now and
-        Bazaar prices. Ones marked &quot;est.&quot; are our own estimates.
-        {!prices && " Live prices are still loading, so reload in a minute to see them."}
+        Each method shows two setup costs. Base setup is its gear list at today&apos;s lowest Buy It Now and
+        Bazaar prices, for the plain items. Full setup is an estimate of a usable kit with reforges, stars, enchantments and pets levelled, and is our own figure
+        unless marked &quot;reported&quot;.
+        {!prices && " Live prices are still loading, so reload in a minute to see base costs."}
       </p>
       <nav className="sections money-sort" aria-label="Rank by">
         <a href="/money?sort=rate" aria-current={sort === "rate" ? "true" : undefined}>
           Highest coins an hour
         </a>
         <a href="/money?sort=setup" aria-current={sort === "setup" ? "true" : undefined}>
-          Cheapest to set up
+          Cheapest base setup
         </a>
         <a href="/money?sort=payback" aria-current={sort === "payback" ? "true" : undefined}>
           Fastest to pay for itself
