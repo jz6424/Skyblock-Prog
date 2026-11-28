@@ -2,7 +2,7 @@
 
 A website that looks up a Hypixel SkyBlock player and tells them what to do next. It reads the
 player's live profile from the Hypixel API, works out which stage of the game they are in, and lists
-goals in priority order, each linked to the community guide it came from.
+goals in priority order. Each goal links to the community guide it came from.
 
 ## Run it
 
@@ -54,18 +54,18 @@ target), an optional `blockedBy` prerequisite, a priority and its sources.
 
 ## What is verified and what is not
 
-- **Skill XP tables and level caps** match the live `resources/skyblock/skills` endpoint.
-- **API field paths** were first taken from the SkyCrypt source, then checked against one live
+- Skill XP tables and level caps match the live `resources/skyblock/skills` endpoint.
+- API field paths were first taken from the SkyCrypt source, then checked against one live
   profile. Heart of the Forest and Kuudra paths have not been seen with real data yet, because that
   profile had none.
-- **Gear item ids and requirements** in `lib/guide/gear.ts` were checked against the live
+- Gear item ids and requirements in `lib/guide/gear.ts` were checked against the live
   `resources/skyblock/items` endpoint, and the decoder was run against one real profile.
-- **Accessories**: the list is Hypixel's item data (category `ACCESSORY`, minus Rift-only items) and
+- The accessory list is Hypixel's item data (category `ACCESSORY`, minus Rift-only items) and
   the upgrade chains are from NotEnoughUpdates-REPO `constants/misc.json`. Power gains use the
   per-rarity table (3/5/8/12/16/22) and are estimates.
-- **Unlock requirements** (skill gates, Catacombs level per floor, slayer chain, Kuudra reputation)
+- Unlock requirements (skill gates, Catacombs level per floor, slayer chain, Kuudra reputation)
   come from wiki page summaries. Crystal Hollows at HotM 4 was checked against the wiki page itself.
-- **Stage boundaries and Accessory Power targets** are rules of thumb and are labelled that way in
+- Stage boundaries and Accessory Power targets are rules of thumb and are labelled that way in
   the UI.
 - Gear picks carry no prices, because prices move daily.
 

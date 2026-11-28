@@ -37,11 +37,11 @@ export function GearCard({ advice }: { advice: GearAdvice }) {
             {next.blockedBy && <p className="goal-blocked">{next.blockedBy}.</p>}
             {next.rung.note && <p className="goal-how">{next.rung.note}</p>}
             {next.ahead && !next.blockedBy && (
-              <p className="muted">This is {stageName(next.rung.stage)} gear, so there&apos;s no rush.</p>
+              <p className="muted">Guides list this as {stageName(next.rung.stage)} gear.</p>
             )}
           </>
         ) : (
-          <p className="muted">That&apos;s the top of this list.</p>
+          <p className="muted">You have the last item on this list.</p>
         )}
         <p className="goal-foot">
           <SourceLinks keys={ladder.sources} />

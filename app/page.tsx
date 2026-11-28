@@ -12,7 +12,7 @@ export default function Home() {
       <h1>What should you do next in SkyBlock?</h1>
       <p className="lede">
         Enter a Minecraft name. We read the player&apos;s SkyBlock profile from the Hypixel API, work out
-        which stage of the game they&apos;re in, and list the goals that will move them forward, in order.
+        which stage of the game they&apos;re in, and list their next goals in priority order.
       </p>
       <SearchForm autoFocus />
       {!live && (

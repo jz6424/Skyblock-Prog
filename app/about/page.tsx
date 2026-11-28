@@ -12,7 +12,7 @@ export default function AboutPage() {
         When you look up a name, the server asks Mojang for the account&apos;s UUID, then asks the Hypixel API
         for that player&apos;s SkyBlock profiles and Garden. It reads skill XP, SkyBlock level, slayer XP and
         boss kills, Catacombs XP and floor completions, Heart of the Mountain XP, Kuudra clears, Accessory
-        Power, fairy souls, minion crafts and coins. Results are cached for three minutes.
+        Power, fairy souls, minion crafts and coins. The server caches each result for three minutes.
       </p>
       <p>
         Players choose what the API shows. If skills, collections or banking are turned off in SkyBlock Menu,
@@ -22,9 +22,9 @@ export default function AboutPage() {
       <h2>Where the advice comes from</h2>
       <p>
         Goals, unlock requirements and gear picks are distilled from the community wikis and guides below.
-        Each goal links the page it came from. Targets marked &ldquo;rule of thumb&rdquo; are community
-        advice, such as Accessory Power benchmarks, and the stage boundaries are our own simplification
-        based on SkyBlock level. The game changes often, so treat the plan as a starting point.
+        Each goal links the page it came from. Targets marked &quot;rule of thumb&quot; are community
+        advice, such as Accessory Power benchmarks. We set the stage boundaries ourselves from SkyBlock
+        level. The game changes often, so check a goal against its linked page before spending coins on it.
       </p>
       <ul>
         {Object.values(SOURCES).map((source) => (
@@ -37,7 +37,7 @@ export default function AboutPage() {
       </ul>
 
       <h2 id="key">Adding a Hypixel API key</h2>
-      <p>If you run this site yourself, live lookups need a key:</p>
+      <p>If you run this site yourself, live lookups need a key.</p>
       <ol>
         <li>
           Sign in at <a href="https://developer.hypixel.net">developer.hypixel.net</a> and create a development

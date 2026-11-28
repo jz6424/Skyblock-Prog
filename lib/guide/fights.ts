@@ -53,7 +53,7 @@ export const FIGHTS: readonly Fight[] = [
   {
     id: "zombie",
     title: "Revenant Horror",
-    note: "These swords deal bonus damage to zombies.",
+    note: "These swords come from this slayer's own recipes.",
     available: () => true,
     weapons: [
       { name: "Undead Sword", ids: ["UNDEAD_SWORD"] },
@@ -65,7 +65,7 @@ export const FIGHTS: readonly Fight[] = [
   {
     id: "spider",
     title: "Tarantula Broodfather",
-    note: "These swords deal bonus damage to spiders.",
+    note: "These swords come from this slayer's own recipes.",
     available: () => true,
     weapons: [
       { name: "Spider Sword", ids: ["SPIDER_SWORD"] },
@@ -77,7 +77,7 @@ export const FIGHTS: readonly Fight[] = [
   {
     id: "wolf",
     title: "Sven Packmaster",
-    note: "These swords deal bonus damage to wolves.",
+    note: "These swords come from this slayer's own recipes.",
     available: (s) => s.slayers.spider.highestTierKilled >= 2 || s.slayers.wolf.totalXp > 0,
     weapons: [
       { name: "Shaman Sword", ids: ["SHAMAN_SWORD"], requires: slayer("wolf", 3) },
@@ -88,7 +88,7 @@ export const FIGHTS: readonly Fight[] = [
   {
     id: "enderman",
     title: "Voidgloom Seraph",
-    note: "Katanas are built for this boss; the wiki's tier 3 setup pairs a Voidedge Katana with Final Destination armor.",
+    note: "Katanas come from this slayer's own recipes. The wiki's tier 3 setup pairs a Voidedge Katana with Final Destination armor.",
     available: (s) => s.slayers.wolf.highestTierKilled >= 4 || s.slayers.enderman.totalXp > 0,
     weapons: [
       { name: "Voidwalker Katana", ids: ["VOIDWALKER_KATANA"] },

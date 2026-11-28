@@ -123,7 +123,7 @@ export async function resolvePlayer(input: string): Promise<PlayerIdentity> {
     if (!reachable) {
       throw new LookupError("upstream", "Could not reach Mojang to look up that name.", 502);
     }
-    throw new LookupError("player_not_found", `No Minecraft account is named “${raw}”.`, 404);
+    throw new LookupError("player_not_found", `No Minecraft account is named "${raw}".`, 404);
   });
 }
 
@@ -140,7 +140,7 @@ async function hypixel(path: string): Promise<Record<string, unknown>> {
   if (res.status === 403) {
     throw new LookupError(
       "bad_api_key",
-      "Hypixel rejected the server's API key. Development keys expire — generate a new one at developer.hypixel.net.",
+      "Hypixel rejected the server's API key. Development keys expire, so generate a new one at developer.hypixel.net.",
       502,
     );
   }

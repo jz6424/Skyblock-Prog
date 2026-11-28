@@ -10,8 +10,8 @@ export default function RoadmapPage() {
     <div className="roadmap">
       <h1>The full roadmap</h1>
       <p className="lede">
-        Every goal the planner checks, grouped by stage. Stage boundaries are our own rule of thumb based on
-        SkyBlock level; the unlock requirements come from the wiki pages linked on each goal.
+        Every goal the planner checks, grouped by stage. We set the stage boundaries ourselves from SkyBlock
+        level. The unlock requirements come from the wiki pages linked on each goal.
       </p>
       <StageTrack />
       {STAGES.map((stage) => (

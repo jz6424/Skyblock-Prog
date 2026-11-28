@@ -210,7 +210,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
           {plan.catchUpCount > 0 && (
             <p className="muted">
               {plan.catchUpCount === 1 ? "One goal is" : `${plan.catchUpCount} goals are`} left over from earlier
-              stages. They come first because they&apos;re cheap for your level.
+              stages. They come first because they take little effort at your level.
             </p>
           )}
           {first ? (
@@ -223,7 +223,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
               </ol>
             </>
           ) : (
-            <p className="muted">Every goal in the roadmap is done. There&apos;s nothing left for us to suggest.</p>
+            <p className="muted">You have finished every goal in the roadmap.</p>
           )}
 
           {plan.blocked.length > 0 && (
@@ -246,8 +246,8 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
                 ))}
                 {plan.unknown.length > 0 && (
                   <li>
-                    Not checked because of that: {plan.unknown.map((item) => item.goal.title).join("; ")}. Turn the
-                    settings on in SkyBlock Menu, Settings, API Settings, then reload.
+                    We could not check these goals: {plan.unknown.map((item) => item.goal.title).join("; ")}. Turn
+                    the settings on in SkyBlock Menu, Settings, API Settings, then reload.
                   </li>
                 )}
               </ul>

@@ -141,7 +141,7 @@ export const LADDERS: readonly Ladder[] = [
           { name: "Aspect of the End", ids: ["ASPECT_OF_THE_END"], recommended: true },
           { name: "Aspect of the Void", ids: ["ASPECT_OF_THE_VOID"] },
         ],
-        note: "Its teleport is your main way to move around, so keep it after you outgrow the damage.",
+        note: "You also move around with its teleport, so keep it after you replace it as a weapon.",
       },
       {
         label: "Mid-game dungeon weapons",
