@@ -48,15 +48,13 @@ target), an optional `blockedBy` prerequisite, a priority and its sources.
 
 ## What is verified and what is not
 
-This first version was built without network access to `api.hypixel.net` or the wikis, so:
-
+- **Skill XP tables and level caps** match the live `resources/skyblock/skills` endpoint.
 - **API field paths** were taken from the SkyCrypt type definitions and backend, not from a live
   response. The parser has not yet been run against a real profile. Paths most likely to need a
   second look: `skill_tree.experience.mining` (HotM), `accessory_bag_storage.highest_magical_power`,
   `player_stats.rift.visits`.
 - **Unlock requirements** (skill gates, Catacombs level per floor, slayer chain, Kuudra reputation)
-  come from wiki page summaries. Two worth confirming in game: Crystal Hollows at HotM 4 and the
-  Foraging level cap (set to 54 here; sources disagree).
+  come from wiki page summaries. Crystal Hollows at HotM 4 was checked against the wiki page itself.
 - **Stage boundaries and Accessory Power targets** are rules of thumb and are labelled that way in
   the UI.
 - Gear picks carry no prices, because prices move daily.

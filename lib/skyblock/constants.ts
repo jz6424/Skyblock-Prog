@@ -18,8 +18,8 @@ export const SKILL_XP_STEPS: readonly number[] = [
 ];
 
 export const RUNECRAFTING_XP_STEPS: readonly number[] = [
-  50, 100, 125, 160, 200, 250, 315, 400, 500, 625, 785, 1000, 1250, 1600, 2000,
-  2465, 3125, 4000, 5000, 6200, 7800, 9800, 12200, 15300, 19050,
+  50, 100, 125, 160, 200, 250, 315, 400, 500, 625, 785, 1000, 1250, 1565, 2000,
+  2500, 3125, 4000, 5000, 6250, 7850, 9800, 12250, 15300, 19050,
 ];
 
 export const SOCIAL_XP_STEPS: readonly number[] = [
@@ -83,7 +83,7 @@ export const SKILLS: readonly SkillDef[] = [
   { id: "farming", name: "Farming", apiKey: "SKILL_FARMING", maxLevel: 60, steps: SKILL_XP_STEPS },
   { id: "mining", name: "Mining", apiKey: "SKILL_MINING", maxLevel: 60, steps: SKILL_XP_STEPS },
   { id: "combat", name: "Combat", apiKey: "SKILL_COMBAT", maxLevel: 60, steps: SKILL_XP_STEPS },
-  { id: "foraging", name: "Foraging", apiKey: "SKILL_FORAGING", maxLevel: 54, steps: SKILL_XP_STEPS },
+  { id: "foraging", name: "Foraging", apiKey: "SKILL_FORAGING", maxLevel: 57, steps: SKILL_XP_STEPS },
   { id: "fishing", name: "Fishing", apiKey: "SKILL_FISHING", maxLevel: 50, steps: SKILL_XP_STEPS },
   { id: "enchanting", name: "Enchanting", apiKey: "SKILL_ENCHANTING", maxLevel: 60, steps: SKILL_XP_STEPS },
   { id: "alchemy", name: "Alchemy", apiKey: "SKILL_ALCHEMY", maxLevel: 50, steps: SKILL_XP_STEPS },
