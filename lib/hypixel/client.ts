@@ -170,6 +170,23 @@ export async function fetchProfiles(uuid: string): Promise<Record<string, unknow
   });
 }
 
+/**
+ * One member's museum (donated items). Null when the profile has none or
+ * the Museum API setting is off.
+ */
+export async function fetchMuseum(profileId: string, uuid: string): Promise<Record<string, unknown> | null> {
+  return cached(`museum:${profileId}:${uuid}`, PROFILE_TTL_MS, async () => {
+    try {
+      const body = await hypixel(`/skyblock/museum?profile=${profileId}`);
+      const members = body.members as Record<string, Record<string, unknown>> | undefined;
+      return members?.[uuid] ?? null;
+    } catch (err) {
+      if (err instanceof LookupError && err.code === "upstream") return null;
+      throw err;
+    }
+  });
+}
+
 /** Garden data lives on its own endpoint; missing gardens resolve to null. */
 export async function fetchGarden(profileId: string): Promise<Record<string, unknown> | null> {
   return cached(`garden:${profileId}`, PROFILE_TTL_MS, async () => {

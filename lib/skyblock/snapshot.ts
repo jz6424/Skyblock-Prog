@@ -91,6 +91,8 @@ export interface SnapshotInput {
   profiles: Json[];
   profile: Json;
   garden?: Json | null;
+  /** This member's entry from the museum endpoint. */
+  museum?: Json | null;
   /** Pre-decoded gear, used by the demo profile instead of NBT blobs. */
   gear?: GearData;
   demo?: boolean;
@@ -177,7 +179,7 @@ export function buildSnapshot(input: SnapshotInput): PlayerSnapshot {
     gaps.push("Accessory Power is unknown: the accessory bag has never been opened, or the API hides it.");
   }
 
-  const gear = input.gear ?? readGear(member);
+  const gear = input.gear ?? readGear(member, input.museum);
   if (!gear) gaps.push("Gear is hidden: the Inventory API setting is turned off, so gear advice is general.");
 
   const garden = input.garden

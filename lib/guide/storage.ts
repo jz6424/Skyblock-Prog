@@ -16,11 +16,14 @@ export interface DuplicateGear {
 
 /**
  * Gear the player holds more than one of across inventory, wardrobe, ender
- * chest and backpacks. Accessories are reported separately.
+ * chest and backpacks. Accessories are reported separately, and museum
+ * donations are left out.
  */
 export function findDuplicateGear(items: readonly OwnedItem[]): DuplicateGear[] {
   const groups = new Map<string, OwnedItem[]>();
   for (const item of items) {
+    // A museum donation next to a copy in use isn't a spare.
+    if (item.place === "museum") continue;
     if (ACCESSORY_IDS.has(item.id) || NOT_COMPARABLE.test(item.id)) continue;
     groups.set(item.id, [...(groups.get(item.id) ?? []), item]);
   }

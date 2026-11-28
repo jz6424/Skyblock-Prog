@@ -263,8 +263,9 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
                 ))}
               </ul>
               <p className="goal-foot gear-foot">
-                Read from your inventory, wardrobe, ender chest and backpacks; items in chests on your island
-                aren&apos;t visible to the API.
+                Read from your inventory, wardrobe, ender chest, backpacks and museum; items in chests on your
+                island aren&apos;t visible to the API. Museum items have to be taken out or borrowed before you
+                can use them.
               </p>
             </>
           ) : (

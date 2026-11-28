@@ -33,6 +33,7 @@ describe("duplicate gear", () => {
       item("ENCHANTED_BOOK", "ender chest"),
       item("WOLF_RING", "ender chest"),
       item("WOLF_RING", "ender chest"),
+      item("HYPERION", "museum"),
     ]);
     expect(dupes).toEqual([
       { id: "WOOD_SWORD", name: "WOOD_SWORD", count: 3, places: ["ender chest ×2", "backpack 3"] },

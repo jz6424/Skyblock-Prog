@@ -97,6 +97,36 @@ describe("inventory decoding", () => {
   });
 });
 
+describe("museum", () => {
+  it("adds donated items and keeps the inventory copy of a borrowed one", () => {
+    const gear = readGear(
+      { inventory: { inv_contents: blob([stack("HYPERION", "Hyperion")]) } },
+      {
+        items: {
+          DARK_CLAYMORE: { donated_time: 1, items: blob([stack("DARK_CLAYMORE", "§6Dark Claymore")]) },
+          HYPERION: { donated_time: 1, borrowing: true, items: blob([stack("HYPERION", "Hyperion")]) },
+          POWER_WITHER: {
+            donated_time: 1,
+            items: blob([stack("POWER_WITHER_HELMET", "Necron's Helmet"), stack("POWER_WITHER_BOOTS", "Necron's Boots")]),
+          },
+        },
+        special: [{ donated_time: 1, items: blob([stack("WARDEN_HELMET", "Warden Helmet")]) }],
+      },
+    )!;
+    expect(gear.items.map((item) => `${item.id}@${item.place}`)).toEqual([
+      "HYPERION@inventory",
+      "DARK_CLAYMORE@museum",
+      "POWER_WITHER_HELMET@museum",
+      "POWER_WITHER_BOOTS@museum",
+      "WARDEN_HELMET@museum",
+    ]);
+  });
+
+  it("works without a museum", () => {
+    expect(readGear({ inventory: {} }, null)?.items).toEqual([]);
+  });
+});
+
 describe("gear advice", () => {
   const demo = () =>
     buildSnapshot({

@@ -1,6 +1,6 @@
 import "server-only";
 import { DEMO_GARDEN, DEMO_GEAR, DEMO_NAME, DEMO_PROFILES, DEMO_UUID } from "./demo/profile";
-import { fetchGarden, fetchProfiles, resolvePlayer } from "./hypixel/client";
+import { fetchGarden, fetchMuseum, fetchProfiles, resolvePlayer } from "./hypixel/client";
 import { buildSnapshot, pickProfile } from "./skyblock/snapshot";
 import type { PlayerSnapshot } from "./skyblock/types";
 
@@ -23,6 +23,7 @@ export async function loadSnapshot(name: string, profileName?: string): Promise<
   const player = await resolvePlayer(name);
   const profiles = await fetchProfiles(player.uuid);
   const profile = pickProfile(profiles, player.uuid, profileName);
-  const garden = await fetchGarden(String(profile.profile_id));
-  return buildSnapshot({ player, profiles, profile, garden });
+  const profileId = String(profile.profile_id);
+  const [garden, museum] = await Promise.all([fetchGarden(profileId), fetchMuseum(profileId, player.uuid)]);
+  return buildSnapshot({ player, profiles, profile, garden, museum });
 }

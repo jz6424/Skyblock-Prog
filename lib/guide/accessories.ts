@@ -95,7 +95,7 @@ export function buildAccessoryReport(
   const spare: StoredAccessory[] = [];
   const bestStored = new Map<string, OwnedItem>();
   for (const item of storage) {
-    if (!ITEMS[item.id] || item.place === "worn" || item.place === "wardrobe") continue;
+    if (!ITEMS[item.id] || item.place === "worn" || item.place === "wardrobe" || item.place === "museum") continue;
     const inBag = [...ownedIds].find((id) => sameLine(id, item.id));
     const entry = { ...ref(item.id, item.recombobulated), where: placeLabel(item), bagHas: inBag ? bagNames.get(inBag)! : null };
     const rival = [...bestStored.keys()].find((id) => sameLine(id, item.id));

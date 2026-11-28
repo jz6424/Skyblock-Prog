@@ -75,7 +75,7 @@ target), an optional `blockedBy` prerequisite, a priority and its sources.
   or mining armor, or equipment pieces
 - Accessory prices
 - Vampire slayer weapons (the Rift inventory is not read); armor and pets per fight
-- Items in island chests and the personal vault are not read
+- Items in island chests and the personal vault are not read (the museum is)
 - Net worth, collections tiers, museum, bestiary, Heart of the Forest goals
 - Live Bazaar and Auction prices
 - Persistent cache or rate-limit handling beyond a 3 minute in-memory cache

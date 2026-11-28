@@ -3,7 +3,7 @@ import { decodeInventory, type NbtValue } from "./nbt";
 type Json = Record<string, unknown>;
 type Compound = { [key: string]: NbtValue };
 
-export type ItemPlace = "worn" | "wardrobe" | "inventory" | "ender chest" | "backpack";
+export type ItemPlace = "worn" | "wardrobe" | "inventory" | "ender chest" | "backpack" | "museum";
 
 export interface OwnedItem {
   /** SkyBlock item id, e.g. `POWER_WITHER_CHESTPLATE`. */
@@ -87,10 +87,11 @@ const child = (source: unknown, key: string): unknown =>
   source && typeof source === "object" ? (source as Json)[key] : undefined;
 
 /**
- * Collect a member's gear from every storage the API exposes. Returns null
- * when the Inventory API setting is off (`inventory` is then missing).
+ * Collect a member's gear from every storage the API exposes, plus items
+ * donated to the museum. Returns null when the Inventory API setting is off
+ * (`inventory` is then missing).
  */
-export function readGear(member: Json): GearData | null {
+export function readGear(member: Json, museum?: Json | null): GearData | null {
   const inventory = child(member, "inventory");
   if (!inventory || typeof inventory !== "object") return null;
 
@@ -112,6 +113,14 @@ export function readGear(member: Json): GearData | null {
   for (const [slot, backpack] of Object.entries((child(inventory, "backpack_contents") as Json) ?? {})) {
     const number = Number(slot) + 1;
     found.push(...readItems(backpack, "backpack").map((item) => ({ ...item, backpack: number })));
+  }
+
+  // Donated items stay listed while borrowed; the copy in the inventory is seen first.
+  for (const donation of [
+    ...Object.values((child(museum, "items") as Json) ?? {}),
+    ...((child(museum, "special") as unknown[]) ?? []),
+  ]) {
+    found.push(...readItems(child(donation, "items"), "museum"));
   }
 
   // The worn set also appears in its wardrobe slot; keep the first sighting.
