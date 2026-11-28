@@ -70,6 +70,38 @@ export function Accessories({ report, dataDate }: { report: AccessoryReport; dat
         Accessories marked ▲ have a better version. Hover, focus or tap one to see its upgrades.
       </p>
 
+      {report.toMove.length > 0 && (
+        <>
+          <h3>Not in your bag ({report.toMove.length})</h3>
+          <p className="muted">These give no Accessory Power until they are in your accessory bag.</p>
+          <ul className="acc-rows">
+            {report.toMove.map((entry) => (
+              <li key={`${entry.id}-${entry.where}`} className={`rarity-${entry.rarity.toLowerCase()}`}>
+                <span className="acc-row-name">{entry.name}</span> in your {entry.where}
+                {entry.bagHas && <span className="muted">, replaces {entry.bagHas}</span>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {report.spare.length > 0 && (
+        <>
+          <h3>Duplicates and lower versions ({report.spare.length})</h3>
+          <p className="muted">These add no power on top of what your bag already holds. Some are soulbound and can&apos;t be sold.</p>
+          <ul className="acc-rows">
+            {report.spare.map((entry, index) => (
+              <li key={`${entry.id}-${entry.where}-${index}`} className={`rarity-${entry.rarity.toLowerCase()}`}>
+                <span className="acc-row-name">{entry.name}</span> in your {entry.where}
+                {entry.bagHas && entry.bagHas !== entry.name && (
+                  <span className="muted">, you already have {entry.bagHas}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
       {upgradeable.length > 0 && (
         <>
           <h3>In your bag, not at the best version ({upgradeable.length})</h3>
@@ -104,7 +136,7 @@ export function Accessories({ report, dataDate }: { report: AccessoryReport; dat
       )}
       <p className="goal-foot">
         Missing accessories show the first version of each line, cheapest rarity first. Only the accessory bag
-        is counted. R marks a recombobulated accessory. Accessory list from Hypixel&apos;s item data and upgrade
+        gives power; your inventory, ender chest and backpacks are checked for strays and duplicates. R marks a recombobulated accessory. Accessory list from Hypixel&apos;s item data and upgrade
         paths from the NotEnoughUpdates data repo, as of {dataDate}.
       </p>
     </div>

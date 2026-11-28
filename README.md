@@ -43,6 +43,8 @@ few days; apply for a personal key for anything long-running. The key is only us
 | `lib/guide/gear.ts` | Gear ladders per slot and the per-player upgrade advice |
 | `lib/guide/accessories.ts` | Compares the accessory bag with every accessory line: missing ones and available upgrades |
 | `lib/data/accessories.json` | Bundled accessory list and upgrade chains; regenerate with `node scripts/update-accessories.mjs` |
+| `lib/guide/fights.ts` | Boss-specific weapons per slayer and dungeon class: best owned and next up |
+| `lib/guide/storage.ts` | Duplicate gear across inventory, wardrobe, ender chest and backpacks |
 | `lib/guide/roadmap.ts` | The guide itself as data: stages, goals, gear, sources |
 | `lib/guide/engine.ts` | Evaluates goals against a snapshot and orders the plan |
 | `lib/demo/profile.ts` | Sample profile in the raw API shape |
@@ -71,7 +73,8 @@ target), an optional `blockedBy` prerequisite, a priority and its sources.
 
 - Gear ladders cover combat armor, weapons, mining tools and combat pets only; no farming, fishing
   or mining armor, or equipment pieces
-- Accessory prices; accessories outside the accessory bag are not counted
+- Accessory prices
+- Vampire slayer weapons (the Rift inventory is not read); armor and pets per fight
 - Items in island chests and the personal vault are not read
 - Net worth, collections tiers, museum, bestiary, Heart of the Forest goals
 - Live Bazaar and Auction prices

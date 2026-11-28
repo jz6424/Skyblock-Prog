@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Accessories } from "@/components/Accessories";
+import { Duplicates, Fights } from "@/components/Fights";
 import { GearCard } from "@/components/GearCard";
 import { GoalItem, TooltipGoal } from "@/components/GoalCard";
 import { StageTrack } from "@/components/StageTrack";
 import { Bar, LevelRow, Panel, SearchForm, SourceLinks, formatCompact, formatWhole } from "@/components/ui";
 import { ACCESSORY_DATA_DATE, buildAccessoryReport } from "@/lib/guide/accessories";
 import { buildPlan } from "@/lib/guide/engine";
+import { buildFightAdvice } from "@/lib/guide/fights";
 import { buildGearAdvice } from "@/lib/guide/gear";
+import { findDuplicateGear } from "@/lib/guide/storage";
 import { LookupError } from "@/lib/hypixel/client";
 import { loadSnapshot } from "@/lib/lookup";
 import { DUNGEON_CLASSES, KUUDRA_TIER_NAMES, SKILLS, SLAYERS } from "@/lib/skyblock/constants";
@@ -159,6 +162,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
 
   const plan = buildPlan(s);
   const gear = buildGearAdvice(s, plan.stage.index);
+  const fights = buildFightAdvice(s);
   const [first, ...rest] = plan.next;
   const base = `/player/${encodeURIComponent(s.demo ? "demo" : s.player.name)}`;
 
@@ -283,10 +287,26 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
             </>
           )}
 
+          {fights && (
+            <>
+              <h2>Best weapon for each fight</h2>
+              <Fights advice={fights} />
+              <p className="goal-foot gear-foot">
+                Slayer weapons and their requirements are from Hypixel&apos;s item data. Vampire slayer weapons
+                stay in the Rift and aren&apos;t read.
+              </p>
+              <h2>Duplicate gear</h2>
+              <Duplicates items={findDuplicateGear(s.gear!.items)} />
+            </>
+          )}
+
           {s.gear && (
             <>
               <h2>Accessories</h2>
-              <Accessories report={buildAccessoryReport(s.gear.accessories)} dataDate={ACCESSORY_DATA_DATE} />
+              <Accessories
+                report={buildAccessoryReport(s.gear.accessories, s.gear.items)}
+                dataDate={ACCESSORY_DATA_DATE}
+              />
             </>
           )}
 

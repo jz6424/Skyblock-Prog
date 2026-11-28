@@ -11,6 +11,8 @@ export interface OwnedItem {
   /** Display name without colour codes, stars or reforge prefix. */
   name: string;
   place: ItemPlace;
+  /** Backpack number as shown in game (1-based), when `place` is "backpack". */
+  backpack?: number;
   recombobulated: boolean;
   /** Dungeon stars; null when the item has never been starred. */
   stars: number | null;
@@ -107,8 +109,9 @@ export function readGear(member: Json): GearData | null {
   }
   found.push(...readItems(child(inventory, "wardrobe_contents"), "wardrobe"));
   found.push(...readItems(child(inventory, "ender_chest_contents"), "ender chest"));
-  for (const backpack of Object.values((child(inventory, "backpack_contents") as Json) ?? {})) {
-    found.push(...readItems(backpack, "backpack"));
+  for (const [slot, backpack] of Object.entries((child(inventory, "backpack_contents") as Json) ?? {})) {
+    const number = Number(slot) + 1;
+    found.push(...readItems(backpack, "backpack").map((item) => ({ ...item, backpack: number })));
   }
 
   // The worn set also appears in its wardrobe slot; keep the first sighting.
@@ -142,3 +145,7 @@ export function readGear(member: Json): GearData | null {
     },
   };
 }
+
+/** "ender chest", "backpack 3", "wardrobe"... */
+export const placeLabel = (item: Pick<OwnedItem, "place" | "backpack">): string =>
+  item.place === "backpack" && item.backpack ? `backpack ${item.backpack}` : item.place;

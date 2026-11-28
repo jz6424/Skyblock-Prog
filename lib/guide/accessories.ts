@@ -1,5 +1,5 @@
 import data from "../data/accessories.json";
-import type { GearData } from "../skyblock/items";
+import { placeLabel, type GearData, type OwnedItem } from "../skyblock/items";
 
 /**
  * Compares a player's accessory bag with every accessory in the game.
@@ -44,9 +44,20 @@ export interface MissingAccessory extends AccessoryRef {
   upgrades: AccessoryRef[];
 }
 
+/** An accessory that is somewhere other than the accessory bag. */
+export interface StoredAccessory extends AccessoryRef {
+  where: string;
+  /** What the bag already holds from the same line, if anything. */
+  bagHas: string | null;
+}
+
 export interface AccessoryReport {
   owned: OwnedAccessory[];
   missing: MissingAccessory[];
+  /** Outside the bag and better than what the bag has: move these in. */
+  toMove: StoredAccessory[];
+  /** Copies and lower versions that add nothing: in storage, or lower versions in the bag. */
+  spare: StoredAccessory[];
   /** Distinct accessory lines in the game, and how many the player has. */
   totalLines: number;
   ownedLines: number;
@@ -67,8 +78,47 @@ function ref(id: string, recombobulated = false): AccessoryRef {
 const byRarityThenName = (a: AccessoryRef, b: AccessoryRef) =>
   RARITIES.indexOf(a.rarity) - RARITIES.indexOf(b.rarity) || a.name.localeCompare(b.name);
 
-export function buildAccessoryReport(accessories: GearData["accessories"]): AccessoryReport {
+/** Index of an accessory within its line: 0 for the first version. */
+const rank = (id: string) => Object.values(UPGRADES).reduce((max, later) => Math.max(max, later.indexOf(id) + 1), 0);
+const sameLine = (a: string, b: string) =>
+  a === b || (UPGRADES[a] ?? []).includes(b) || (UPGRADES[b] ?? []).includes(a);
+
+export function buildAccessoryReport(
+  accessories: GearData["accessories"],
+  storage: readonly OwnedItem[] = [],
+): AccessoryReport {
   const ownedIds = new Set(accessories.owned.map((accessory) => accessory.id));
+  const bagNames = new Map(accessories.owned.map((accessory) => [accessory.id, accessory.name]));
+
+  // Accessories in the inventory, ender chest or backpacks give no power there.
+  const toMove: StoredAccessory[] = [];
+  const spare: StoredAccessory[] = [];
+  const bestStored = new Map<string, OwnedItem>();
+  for (const item of storage) {
+    if (!ITEMS[item.id] || item.place === "worn" || item.place === "wardrobe") continue;
+    const inBag = [...ownedIds].find((id) => sameLine(id, item.id));
+    const entry = { ...ref(item.id, item.recombobulated), where: placeLabel(item), bagHas: inBag ? bagNames.get(inBag)! : null };
+    const rival = [...bestStored.keys()].find((id) => sameLine(id, item.id));
+    if (inBag && rank(inBag) >= rank(item.id)) spare.push(entry);
+    else if (rival && rank(rival) >= rank(item.id)) spare.push(entry);
+    else {
+      if (rival) {
+        const lower = toMove.findIndex((other) => other.id === rival);
+        if (lower !== -1) spare.push(...toMove.splice(lower, 1));
+        bestStored.delete(rival);
+      }
+      bestStored.set(item.id, item);
+      toMove.push(entry);
+    }
+  }
+  // Lower versions sitting in the bag next to their upgrade.
+  for (const accessory of accessories.owned) {
+    const higher = (UPGRADES[accessory.id] ?? []).findLast((later) => ownedIds.has(later));
+    if (higher && ITEMS[accessory.id]) {
+      spare.push({ ...ref(accessory.id, accessory.recombobulated), where: "accessory bag", bagHas: bagNames.get(higher)! });
+    }
+  }
+  const storedIds = new Set(toMove.map((entry) => entry.id));
 
   // When a player holds two versions of one line, only the higher one counts.
   const active = accessories.owned.filter(
@@ -100,7 +150,8 @@ export function buildAccessoryReport(accessories: GearData["accessories"]): Acce
   });
 
   // A line is covered when the player owns any version of it.
-  const covered = (id: string) => ownedIds.has(id) || (UPGRADES[id] ?? []).some((later) => ownedIds.has(later));
+  const have = (id: string) => ownedIds.has(id) || storedIds.has(id);
+  const covered = (id: string) => have(id) || (UPGRADES[id] ?? []).some(have);
   const lineStarts = Object.keys(ITEMS).filter((id) => !HAS_LOWER.has(id));
   const missing: MissingAccessory[] = lineStarts
     .filter((id) => !covered(id))
@@ -111,8 +162,10 @@ export function buildAccessoryReport(accessories: GearData["accessories"]): Acce
   return {
     owned: owned.sort((a, b) => Number(b.upgrades.length > 0) - Number(a.upgrades.length > 0) || byRarityThenName(a, b)),
     missing: missing.sort(byRarityThenName),
+    toMove: toMove.sort(byRarityThenName),
+    spare: spare.sort(byRarityThenName),
     totalLines: lineStarts.length,
-    ownedLines: lineStarts.length - missing.length,
+    ownedLines: lineStarts.filter((id) => ownedIds.has(id) || (UPGRADES[id] ?? []).some((later) => ownedIds.has(later))).length,
     upgradeable: owned.filter((accessory) => accessory.upgrades.length > 0).length,
     powerAvailable:
       owned.reduce((sum, accessory) => sum + accessory.powerGain, 0) +
