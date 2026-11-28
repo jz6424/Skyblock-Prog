@@ -77,6 +77,14 @@ function highestCompleted(completions: Json | null): number {
   return best;
 }
 
+/**
+ * Lifetime powder is unspent plus spent. The API's `powder_*_total` field is
+ * not a lifetime total (it can even be negative on real profiles).
+ */
+function lifetimePowder(member: Json, kind: string): number {
+  return num(member, `mining_core.powder_${kind}`) + num(member, `mining_core.powder_spent_${kind}`);
+}
+
 export interface SnapshotInput {
   player: { uuid: string; name: string };
   profiles: Json[];
@@ -191,9 +199,9 @@ export function buildSnapshot(input: SnapshotInput): PlayerSnapshot {
     mining: {
       hotm: levelFromSteps(hotmXp, HOTM_XP_STEPS),
       powder: {
-        mithril: num(member, "mining_core.powder_mithril_total"),
-        gemstone: num(member, "mining_core.powder_gemstone_total"),
-        glacite: num(member, "mining_core.powder_glacite_total"),
+        mithril: lifetimePowder(member, "mithril"),
+        gemstone: lifetimePowder(member, "gemstone"),
+        glacite: lifetimePowder(member, "glacite"),
       },
     },
     foraging: {

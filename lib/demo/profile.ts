@@ -62,7 +62,12 @@ export const DEMO_PROFILES = [
           },
         },
         skill_tree: { experience: { mining: 41_000 } },
-        mining_core: { powder_mithril_total: 1_420_000, powder_gemstone_total: 610_000, powder_glacite_total: 0 },
+        mining_core: {
+          powder_mithril: 220_000,
+          powder_spent_mithril: 1_200_000,
+          powder_mithril_total: -40_000,
+          powder_gemstone: 610_000,
+        },
         nether_island_player_data: { kuudra_completed_tiers: {}, mages_reputation: 0, barbarians_reputation: 0 },
         player_stats: { rift: { visits: 6 } },
         pets_data: {

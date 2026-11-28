@@ -57,6 +57,7 @@ describe("snapshot", () => {
     expect(s.dungeons.highestMasterFloor).toBe(0);
     expect(s.slayers.wolf.highestTierKilled).toBe(3);
     expect(s.mining.hotm.level).toBe(4);
+    expect(s.mining.powder).toEqual({ mithril: 1_420_000, gemstone: 610_000, glacite: 0 });
     expect(s.coins.bank).toBe(61_250_000);
     expect(s.minions.uniqueCrafts).toBe(87);
     expect(s.gaps).toEqual([]);

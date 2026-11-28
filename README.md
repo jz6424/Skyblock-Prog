@@ -49,10 +49,9 @@ target), an optional `blockedBy` prerequisite, a priority and its sources.
 ## What is verified and what is not
 
 - **Skill XP tables and level caps** match the live `resources/skyblock/skills` endpoint.
-- **API field paths** were taken from the SkyCrypt type definitions and backend, not from a live
-  response. The parser has not yet been run against a real profile. Paths most likely to need a
-  second look: `skill_tree.experience.mining` (HotM), `accessory_bag_storage.highest_magical_power`,
-  `player_stats.rift.visits`.
+- **API field paths** were first taken from the SkyCrypt source, then checked against one live
+  profile. Heart of the Forest and Kuudra paths have not been seen with real data yet, because that
+  profile had none.
 - **Unlock requirements** (skill gates, Catacombs level per floor, slayer chain, Kuudra reputation)
   come from wiki page summaries. Crystal Hollows at HotM 4 was checked against the wiki page itself.
 - **Stage boundaries and Accessory Power targets** are rules of thumb and are labelled that way in
