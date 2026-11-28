@@ -37,6 +37,18 @@ export const DUNGEON_XP_STEPS: readonly number[] = [
   116250000,
 ];
 
+/** Garden levels 1..15 (level 1 is free). */
+export const GARDEN_XP_STEPS: readonly number[] = [
+  0, 70, 70, 140, 240, 600, 1500, 2000, 2500, 3000, 10000, 10000, 10000, 10000, 10000,
+];
+
+/** Heart of the Forest tiers 1..7 (tier 1 is free). */
+export const HOTF_XP_STEPS: readonly number[] = [0, 3000, 9000, 25000, 60000, 100000, 150000];
+
+/** Kuudra tier keys in `kuudra_completed_tiers`, lowest first. */
+export const KUUDRA_TIERS = ["none", "hot", "burning", "fiery", "infernal"] as const;
+export const KUUDRA_TIER_NAMES = ["Basic", "Hot", "Burning", "Fiery", "Infernal"] as const;
+
 /** Heart of the Mountain tiers 1..10 (tier 1 is free). */
 export const HOTM_XP_STEPS: readonly number[] = [
   0, 3000, 9000, 25000, 60000, 100000, 150000, 210000, 290000, 400000,
@@ -77,7 +89,7 @@ export const SKILLS: readonly SkillDef[] = [
   { id: "alchemy", name: "Alchemy", apiKey: "SKILL_ALCHEMY", maxLevel: 50, steps: SKILL_XP_STEPS },
   { id: "taming", name: "Taming", apiKey: "SKILL_TAMING", maxLevel: 60, steps: SKILL_XP_STEPS },
   { id: "carpentry", name: "Carpentry", apiKey: "SKILL_CARPENTRY", maxLevel: 50, steps: SKILL_XP_STEPS },
-  { id: "hunting", name: "Hunting", apiKey: "SKILL_HUNTING", maxLevel: 25, steps: SKILL_XP_STEPS },
+  { id: "hunting", name: "Hunting", apiKey: "SKILL_HUNTING", maxLevel: 50, steps: SKILL_XP_STEPS },
   { id: "runecrafting", name: "Runecrafting", apiKey: "SKILL_RUNECRAFTING", maxLevel: 25, steps: RUNECRAFTING_XP_STEPS, cosmetic: true },
   { id: "social", name: "Social", apiKey: "SKILL_SOCIAL", maxLevel: 25, steps: SOCIAL_XP_STEPS, cosmetic: true },
 ];

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import "@fontsource/pixelify-sans/500.css";
-import "@fontsource/pixelify-sans/700.css";
+import "@fontsource/jersey-15/400.css";
 import "@fontsource-variable/atkinson-hyperlegible-next/wght.css";
 import "./globals.css";
 

@@ -1,0 +1,292 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { GoalItem, TooltipGoal } from "@/components/GoalCard";
+import { StageTrack } from "@/components/StageTrack";
+import { Bar, LevelRow, Panel, SearchForm, SourceLinks, formatCompact, formatWhole } from "@/components/ui";
+import { buildPlan } from "@/lib/guide/engine";
+import { LookupError } from "@/lib/hypixel/client";
+import { loadSnapshot } from "@/lib/lookup";
+import { DUNGEON_CLASSES, KUUDRA_TIER_NAMES, SKILLS, SLAYERS } from "@/lib/skyblock/constants";
+import type { PlayerSnapshot } from "@/lib/skyblock/types";
+
+export async function generateMetadata(props: PageProps<"/player/[name]">): Promise<Metadata> {
+  const { name } = await props.params;
+  return { title: `${decodeURIComponent(name)}'s plan` };
+}
+
+function LookupProblem({ name, error }: { name: string; error: LookupError }) {
+  const heading: Record<string, string> = {
+    no_api_key: "Live lookups aren't set up on this server",
+    invalid_name: "That doesn't look like a Minecraft name",
+    player_not_found: "No player by that name",
+    no_profiles: "No SkyBlock profiles found",
+    bad_api_key: "The server's Hypixel API key was rejected",
+    rate_limited: "Hypixel is rate limiting this server",
+    upstream: "Couldn't load that player",
+  };
+  return (
+    <div className="home">
+      <h1>{heading[error.code]}</h1>
+      <p className="lede">{error.message}</p>
+      {error.code === "no_api_key" || error.code === "bad_api_key" ? (
+        <p className="notice">
+          <Link href="/about#key">How to add a key</Link>, or <Link href="/player/demo">open the demo profile</Link>{" "}
+          to see how the plan works.
+        </p>
+      ) : (
+        <SearchForm defaultValue={name} />
+      )}
+    </div>
+  );
+}
+
+function Stats({ s }: { s: PlayerSnapshot }) {
+  const bestFloor =
+    s.dungeons.highestMasterFloor > 0
+      ? `Master ${s.dungeons.highestMasterFloor}`
+      : s.dungeons.highestFloor > 0
+        ? `Floor ${s.dungeons.highestFloor}`
+        : s.dungeons.highestFloor === 0
+          ? "Entrance"
+          : "None yet";
+  return (
+    <>
+      <Panel
+        title="Skills"
+        aside={s.skillAverage !== null && <span className="panel-aside">Average {s.skillAverage}</span>}
+      >
+        {s.skills ? (
+          SKILLS.filter((def) => !def.cosmetic).map((def) => (
+            <LevelRow key={def.id} name={def.name} info={s.skills![def.id]} />
+          ))
+        ) : (
+          <p className="muted">Hidden by this player&apos;s API settings.</p>
+        )}
+      </Panel>
+
+      <Panel title="Dungeons" aside={<span className="panel-aside">Best clear: {bestFloor}</span>}>
+        <LevelRow name="Catacombs" info={s.dungeons.catacombs} />
+        {DUNGEON_CLASSES.map((id) => (
+          <LevelRow key={id} name={id[0].toUpperCase() + id.slice(1)} info={s.dungeons.classes[id]} />
+        ))}
+      </Panel>
+
+      <Panel title="Slayers">
+        {SLAYERS.map((def) => {
+          const info = s.slayers[def.id];
+          return (
+            <LevelRow
+              key={def.id}
+              name={def.name}
+              info={info}
+              note={
+                info.level >= info.maxLevel
+                  ? "Maxed"
+                  : info.highestTierKilled
+                    ? `Best kill: tier ${info.highestTierKilled}`
+                    : "Not started"
+              }
+            />
+          );
+        })}
+      </Panel>
+
+      <Panel title="Mining and the rest">
+        <LevelRow name="Heart of the Mountain" info={s.mining.hotm} />
+        <dl className="facts">
+          <div>
+            <dt>Mithril powder</dt>
+            <dd>{formatCompact(s.mining.powder.mithril)}</dd>
+          </div>
+          <div>
+            <dt>Gemstone powder</dt>
+            <dd>{formatCompact(s.mining.powder.gemstone)}</dd>
+          </div>
+          <div>
+            <dt>Heart of the Forest</dt>
+            <dd>{s.foraging.hotfTier === null ? "Not started" : `Tier ${s.foraging.hotfTier}`}</dd>
+          </div>
+          <div>
+            <dt>Garden</dt>
+            <dd>{s.garden ? `Level ${s.garden.level}` : "Not unlocked"}</dd>
+          </div>
+          <div>
+            <dt>Kuudra</dt>
+            <dd>{s.crimsonIsle.kuudraTier ? KUUDRA_TIER_NAMES[s.crimsonIsle.kuudraTier - 1] : "Not beaten"}</dd>
+          </div>
+          <div>
+            <dt>Accessory Power</dt>
+            <dd>{s.accessoryPower === null ? "Unknown" : formatWhole(s.accessoryPower)}</dd>
+          </div>
+          <div>
+            <dt>Fairy souls</dt>
+            <dd>{s.fairySouls}</dd>
+          </div>
+          <div>
+            <dt>Unique minions</dt>
+            <dd>{s.minions.uniqueCrafts}</dd>
+          </div>
+          <div>
+            <dt>Purse</dt>
+            <dd>{formatCompact(s.coins.purse)}</dd>
+          </div>
+          <div>
+            <dt>Bank</dt>
+            <dd>{s.coins.bank === null ? "Hidden" : formatCompact(s.coins.bank)}</dd>
+          </div>
+        </dl>
+      </Panel>
+    </>
+  );
+}
+
+export default async function PlayerPage(props: PageProps<"/player/[name]">) {
+  const name = decodeURIComponent((await props.params).name);
+  const query = await props.searchParams;
+  const profileName = typeof query.profile === "string" ? query.profile : undefined;
+
+  let s: PlayerSnapshot;
+  try {
+    s = await loadSnapshot(name, profileName);
+  } catch (err) {
+    if (err instanceof LookupError) return <LookupProblem name={name} error={err} />;
+    throw err;
+  }
+
+  const plan = buildPlan(s);
+  const [first, ...rest] = plan.next;
+  const base = `/player/${encodeURIComponent(s.demo ? "demo" : s.player.name)}`;
+
+  return (
+    <div className="player">
+      {s.demo && (
+        <p className="notice">
+          This is a made-up profile so you can see how the plan works. <Link href="/">Look up a real player</Link>.
+        </p>
+      )}
+
+      <div className="player-head">
+        <div>
+          <h1>{s.player.name}</h1>
+          <p className="player-sub">
+            SkyBlock level {Math.floor(s.skyblockLevel)}, {plan.stage.name.toLowerCase()}
+            {s.profile.gameMode !== "normal" && `, ${s.profile.gameMode}`}
+          </p>
+        </div>
+        {s.profiles.length > 1 && (
+          <nav className="profiles" aria-label="Profiles">
+            {s.profiles.map((p) => (
+              <Link
+                key={p.id}
+                href={`${base}?profile=${encodeURIComponent(p.cuteName)}`}
+                aria-current={p.id === s.profile.id ? "page" : undefined}
+              >
+                {p.cuteName}
+              </Link>
+            ))}
+          </nav>
+        )}
+      </div>
+
+      <StageTrack level={s.skyblockLevel} current={plan.stage} />
+      <p className="stage-summary">
+        {plan.stage.summary}
+        {plan.nextStage &&
+          ` ${plan.nextStage.name} starts around level ${plan.nextStage.fromLevel}, ${Math.ceil(plan.nextStage.fromLevel - s.skyblockLevel)} levels away.`}
+      </p>
+
+      <div className="columns">
+        <div className="plan">
+          <h2>Do these next</h2>
+          {plan.catchUpCount > 0 && (
+            <p className="muted">
+              {plan.catchUpCount === 1 ? "One goal is" : `${plan.catchUpCount} goals are`} left over from earlier
+              stages. They come first because they&apos;re cheap for your level.
+            </p>
+          )}
+          {first ? (
+            <>
+              <TooltipGoal item={first} />
+              <ol className="goals" start={2}>
+                {rest.map((item) => (
+                  <GoalItem key={item.goal.id} item={item} />
+                ))}
+              </ol>
+            </>
+          ) : (
+            <p className="muted">Every goal in the roadmap is done. There&apos;s nothing left for us to suggest.</p>
+          )}
+
+          {plan.blocked.length > 0 && (
+            <>
+              <h2>Waiting on something else</h2>
+              <ul className="goals">
+                {plan.blocked.map((item) => (
+                  <GoalItem key={item.goal.id} item={item} />
+                ))}
+              </ul>
+            </>
+          )}
+
+          {(plan.unknown.length > 0 || s.gaps.length > 0) && (
+            <>
+              <h2>What we couldn&apos;t see</h2>
+              <ul className="gaps">
+                {s.gaps.map((gap) => (
+                  <li key={gap}>{gap}</li>
+                ))}
+                {plan.unknown.length > 0 && (
+                  <li>
+                    Not checked because of that: {plan.unknown.map((item) => item.goal.title).join("; ")}. Turn the
+                    settings on in SkyBlock Menu, Settings, API Settings, then reload.
+                  </li>
+                )}
+              </ul>
+            </>
+          )}
+
+          <h2>Gear and money for {plan.stage.name.toLowerCase()}</h2>
+          <dl className="gear">
+            {plan.stage.gear.map((row) => (
+              <div key={row.slot}>
+                <dt>{row.slot}</dt>
+                <dd>
+                  {row.pick}
+                  {row.note && <span className="muted"> ({row.note})</span>}
+                </dd>
+              </div>
+            ))}
+            <div>
+              <dt>Money</dt>
+              <dd>{plan.stage.money.join("; ")}</dd>
+            </div>
+          </dl>
+          <p className="goal-foot">
+            Prices move daily, so check the Bazaar and Auction House before buying.{" "}
+            <SourceLinks keys={plan.stage.gearSources} />
+          </p>
+
+          <h2>Roadmap progress</h2>
+          <ul className="stage-list">
+            {plan.stages.map(({ stage, done, total }) => (
+              <li key={stage.id} className={`stage-${stage.id}`}>
+                <span>{stage.name}</span>
+                <Bar value={done / total} label={`${stage.name} goals done`} tone="var(--stage)" />
+                <span>
+                  {done} of {total}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="hint">
+            <Link href="/roadmap">See every goal</Link>
+          </p>
+        </div>
+
+        <aside className="stats">
+          <Stats s={s} />
+        </aside>
+      </div>
+    </div>
+  );
+}

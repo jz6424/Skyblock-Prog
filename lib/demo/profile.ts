@@ -1,0 +1,81 @@
+/**
+ * A made-up mid-game profile in the raw Hypixel API shape. It runs through
+ * the same parser as live data, so the site works without an API key.
+ */
+export const DEMO_UUID = "00000000000000000000000000000001";
+export const DEMO_NAME = "DemoSteve";
+
+export const DEMO_PROFILES = [
+  {
+    profile_id: "demo-profile-1",
+    cute_name: "Mango",
+    selected: true,
+    banking: { balance: 61_250_000 },
+    members: {
+      [DEMO_UUID]: {
+        leveling: { experience: 11_840 },
+        player_data: {
+          experience: {
+            SKILL_FARMING: 3_900_000,
+            SKILL_MINING: 9_400_000,
+            SKILL_COMBAT: 6_100_000,
+            SKILL_FORAGING: 20_000,
+            SKILL_FISHING: 1_150_000,
+            SKILL_ENCHANTING: 14_500_000,
+            SKILL_ALCHEMY: 5_200_000,
+            SKILL_TAMING: 2_700_000,
+            SKILL_CARPENTRY: 620_000,
+            SKILL_HUNTING: 4_000,
+            SKILL_RUNECRAFTING: 1_900,
+            SKILL_SOCIAL: 3_100,
+          },
+          crafted_generators: Array.from({ length: 87 }, (_, i) => `DEMO_MINION_${i}`),
+        },
+        currencies: { coin_purse: 4_380_000 },
+        profile: { bank_account: 0 },
+        fairy_soul: { total_collected: 168 },
+        accessory_bag_storage: { highest_magical_power: 412 },
+        slayer: {
+          slayer_bosses: {
+            zombie: { xp: 21_500, boss_kills_tier_0: 4, boss_kills_tier_1: 6, boss_kills_tier_2: 30, boss_kills_tier_3: 38 },
+            spider: { xp: 6_200, boss_kills_tier_0: 3, boss_kills_tier_1: 5, boss_kills_tier_2: 22, boss_kills_tier_3: 9 },
+            wolf: { xp: 1_650, boss_kills_tier_0: 5, boss_kills_tier_1: 8, boss_kills_tier_2: 14 },
+            enderman: { xp: 0 },
+            blaze: { xp: 0 },
+            vampire: { xp: 0 },
+          },
+        },
+        dungeons: {
+          dungeon_types: {
+            catacombs: {
+              experience: 71_000,
+              tier_completions: { "0": 12, "1": 25, "2": 31, "3": 44, "4": 61, "5": 37, total: 210 },
+            },
+            master_catacombs: { tier_completions: {} },
+          },
+          player_classes: {
+            healer: { experience: 2_100 },
+            mage: { experience: 58_000 },
+            berserk: { experience: 19_000 },
+            archer: { experience: 7_400 },
+            tank: { experience: 900 },
+          },
+        },
+        skill_tree: { experience: { mining: 41_000 } },
+        mining_core: { powder_mithril_total: 1_420_000, powder_gemstone_total: 610_000, powder_glacite_total: 0 },
+        nether_island_player_data: { kuudra_completed_tiers: {}, mages_reputation: 0, barbarians_reputation: 0 },
+        player_stats: { rift: { visits: 6 } },
+        pets_data: {
+          pets: [
+            { type: "TIGER", tier: "EPIC", exp: 9_200_000, active: true },
+            { type: "RABBIT", tier: "RARE", exp: 1_100_000, active: false },
+            { type: "SILVERFISH", tier: "EPIC", exp: 4_000_000, active: false },
+          ],
+        },
+        collection: { COBBLESTONE: 412_000, WHEAT: 96_000, MITHRIL_ORE: 188_000, ENDER_PEARL: 51_000 },
+      },
+    },
+  },
+] as Record<string, unknown>[];
+
+export const DEMO_GARDEN = { garden_experience: 1_350 } as Record<string, unknown>;

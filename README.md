@@ -1,36 +1,71 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Skyblock Prog
 
-## Getting Started
+A website that looks up a Hypixel SkyBlock player and tells them what to do next. It reads the
+player's live profile from the Hypixel API, works out which stage of the game they are in, and lists
+goals in priority order, each linked to the community guide it came from.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then paste your Hypixel API key
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without a key the site still runs: `/player/demo` shows a bundled sample profile.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Get a key at [developer.hypixel.net](https://developer.hypixel.net). Development keys expire after a
+few days; apply for a personal key for anything long-running. The key is only used server-side.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` / `npm start` | Production build and server |
+| `npm test` | Unit tests (XP tables, profile parser, plan engine) |
+| `npm run lint` | ESLint |
 
-## Learn More
+## Pages
 
-To learn more about Next.js, take a look at the following resources:
+- `/` name search
+- `/player/<name>` the plan: stage, ordered next goals, blocked goals, gear, stats (`?profile=<name>` picks a profile)
+- `/roadmap` every goal by stage
+- `/about` data sources and key setup
+- `/api/player/<name>` the same data as JSON
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How it is put together
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Path | Role |
+| --- | --- |
+| `lib/hypixel/client.ts` | Mojang name lookup and Hypixel API calls, with in-memory caching and typed errors |
+| `lib/skyblock/constants.ts` | XP tables for skills, dungeons, slayers, HotM, Garden |
+| `lib/skyblock/snapshot.ts` | Turns a raw profile member into a normalised `PlayerSnapshot` |
+| `lib/guide/roadmap.ts` | The guide itself as data: stages, goals, gear, sources |
+| `lib/guide/engine.ts` | Evaluates goals against a snapshot and orders the plan |
+| `lib/demo/profile.ts` | Sample profile in the raw API shape |
 
-## Deploy on Vercel
+To change the advice, edit `lib/guide/roadmap.ts`. Each goal has a `measure` (current value and
+target), an optional `blockedBy` prerequisite, a priority and its sources.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## What is verified and what is not
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This first version was built without network access to `api.hypixel.net` or the wikis, so:
+
+- **API field paths** were taken from the SkyCrypt type definitions and backend, not from a live
+  response. The parser has not yet been run against a real profile. Paths most likely to need a
+  second look: `skill_tree.experience.mining` (HotM), `accessory_bag_storage.highest_magical_power`,
+  `player_stats.rift.visits`.
+- **Unlock requirements** (skill gates, Catacombs level per floor, slayer chain, Kuudra reputation)
+  come from wiki page summaries. Two worth confirming in game: Crystal Hollows at HotM 4 and the
+  Foraging level cap (set to 54 here; sources disagree).
+- **Stage boundaries and Accessory Power targets** are rules of thumb and are labelled that way in
+  the UI.
+- Gear picks carry no prices, because prices move daily.
+
+## Not built yet
+
+- Inventory decoding (armor, weapons, accessories), so gear advice is per stage, not per player
+- Net worth, collections tiers, museum, bestiary, Heart of the Forest goals
+- Live Bazaar and Auction prices
+- Persistent cache or rate-limit handling beyond a 3 minute in-memory cache
+
+Not affiliated with Hypixel or Mojang.
