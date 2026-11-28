@@ -45,6 +45,7 @@ few days; apply for a personal key for anything long-running. The key is only us
 | `lib/data/accessories.json` | Bundled accessory list and upgrade chains; regenerate with `node scripts/update-accessories.mjs` |
 | `lib/guide/fights.ts` | Boss-specific weapons per slayer and dungeon class: best owned and next up |
 | `lib/guide/storage.ts` | Duplicate gear across inventory, wardrobe, ender chest and backpacks |
+| `lib/guide/details.ts` | Steps behind each goal, plus per-player facts and the accessory shopping list |
 | `lib/guide/roadmap.ts` | The guide itself as data: stages, goals, gear, sources |
 | `lib/guide/engine.ts` | Evaluates goals against a snapshot and orders the plan |
 | `lib/demo/profile.ts` | Sample profile in the raw API shape |

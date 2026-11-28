@@ -208,6 +208,33 @@ ol.goals > .goal h3::after { content: counter(goal); float: right; margin-left: 
 .goal-blocked { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--warn); }
 .goal.is-blocked { background: transparent; border-style: dashed; border-color: var(--line-strong); }
 
+/* A goal's steps, opened by clicking "How to do this". */
+.steps { font-size: 15px; line-height: 24px; }
+.steps summary {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px 4px 8px; margin-left: -8px;
+  font-size: 14px; line-height: 20px; font-weight: 500; color: var(--accent-ink); cursor: pointer;
+  list-style: none; border-radius: var(--r-chip); transition: background-color 120ms var(--ease);
+}
+.steps summary::-webkit-details-marker { display: none; }
+.steps summary:hover { background: var(--sunken); }
+.steps summary svg { transition: transform 120ms var(--ease); }
+.steps[open] summary svg { transform: rotate(90deg); }
+.steps ol { margin: 8px 0 0; padding-left: 24px; display: grid; gap: 4px; }
+.steps-fact { margin-top: 8px; font-weight: 500; }
+.steps-list-title { margin-top: 16px; font-weight: 500; }
+.steps-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.steps-meta { color: var(--text-2); font-size: 14px; }
+.steps-note { margin-top: 8px; color: var(--text-2); font-size: 13px; line-height: 20px; }
+.tooltip .steps summary { color: #b9a6ff; }
+.tooltip .steps summary:hover { background: rgb(255 255 255 / 0.1); }
+.tooltip .steps-meta, .tooltip .steps-note { color: var(--void-soft); }
+.tooltip .steps-list .rarity-common { --tone: #fff; }
+.tooltip .steps-list .rarity-uncommon { --tone: #6fe37a; }
+.tooltip .steps-list .rarity-rare { --tone: #8aa2ff; }
+.tooltip .steps-list .rarity-epic { --tone: #d98bf2; }
+.tooltip .steps-list .rarity-legendary { --tone: #ffc24a; }
+.tooltip .steps-list .dot { background: var(--tone); }
+
 .gaps { margin: 0; padding-left: 20px; max-width: 68ch; display: grid; gap: 8px; }
 
 .gear { margin: 0; display: grid; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }

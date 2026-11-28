@@ -1,3 +1,4 @@
+import type { GoalDetail } from "@/lib/guide/details";
 import type { EvaluatedGoal } from "@/lib/guide/engine";
 import { STAGES } from "@/lib/guide/roadmap";
 import { Bar, SourceLinks, formatWhole } from "./ui";
@@ -8,8 +9,49 @@ function measureText(item: EvaluatedGoal) {
   return `${formatWhole(current)} of ${formatWhole(target)} ${unit}`;
 }
 
+/** The steps a goal opens up to when clicked. */
+function Steps({ detail }: { detail?: GoalDetail }) {
+  if (!detail || (detail.steps.length === 0 && detail.facts.length === 0 && !detail.list)) return null;
+  return (
+    <details className="steps">
+      <summary>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        How to do this
+      </summary>
+      {detail.facts.map((fact) => (
+        <p key={fact} className="steps-fact">
+          {fact}
+        </p>
+      ))}
+      {detail.steps.length > 0 && (
+        <ol>
+          {detail.steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      )}
+      {detail.list && (
+        <>
+          <p className="steps-list-title">{detail.list.title}</p>
+          <ul className="steps-list">
+            {detail.list.items.map((entry) => (
+              <li key={entry.name} className={entry.rarity ? `rarity-${entry.rarity.toLowerCase()}` : undefined}>
+                <span className="dot" />
+                <span className="steps-item">{entry.name}</span> <span className="steps-meta">{entry.meta}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="steps-note">{detail.list.note}</p>
+        </>
+      )}
+    </details>
+  );
+}
+
 /** The top recommendation, drawn like an in-game item tooltip. */
-export function TooltipGoal({ item }: { item: EvaluatedGoal }) {
+export function TooltipGoal({ item, detail }: { item: EvaluatedGoal; detail?: GoalDetail }) {
   const stage = STAGES[item.goal.stage];
   return (
     <article className={`tooltip stage-${stage.id}`}>
@@ -24,6 +66,7 @@ export function TooltipGoal({ item }: { item: EvaluatedGoal }) {
         <Bar value={item.progress} label={`${item.goal.title} progress`} />
         <span>{measureText(item)}</span>
       </div>
+      <Steps detail={detail} />
       {item.goal.ruleOfThumb && <p className="tooltip-note">Community rule of thumb, not an in-game requirement.</p>}
       <p className="tooltip-note">
         <SourceLinks keys={item.goal.sources} />
@@ -32,7 +75,7 @@ export function TooltipGoal({ item }: { item: EvaluatedGoal }) {
   );
 }
 
-export function GoalItem({ item }: { item: EvaluatedGoal }) {
+export function GoalItem({ item, detail }: { item: EvaluatedGoal; detail?: GoalDetail }) {
   const stage = STAGES[item.goal.stage];
   return (
     <li className={`goal stage-${stage.id} is-${item.status}`}>
@@ -49,6 +92,7 @@ export function GoalItem({ item }: { item: EvaluatedGoal }) {
           {item.blockedBy && <p className="goal-blocked">{item.blockedBy}</p>}
           <p>{item.goal.why}</p>
           <p className="goal-how">{item.goal.how}</p>
+          <Steps detail={detail} />
           <p className="goal-foot">
             {item.goal.ruleOfThumb && "Rule of thumb. "}
             <SourceLinks keys={item.goal.sources} />

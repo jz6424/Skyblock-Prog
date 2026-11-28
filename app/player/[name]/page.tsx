@@ -7,7 +7,8 @@ import { GoalItem, TooltipGoal } from "@/components/GoalCard";
 import { StageTrack } from "@/components/StageTrack";
 import { Bar, LevelRow, Panel, SearchForm, SourceLinks, formatCompact, formatWhole } from "@/components/ui";
 import { ACCESSORY_DATA_DATE, buildAccessoryReport } from "@/lib/guide/accessories";
-import { buildPlan } from "@/lib/guide/engine";
+import { goalDetail } from "@/lib/guide/details";
+import { buildPlan, type EvaluatedGoal } from "@/lib/guide/engine";
 import { buildFightAdvice } from "@/lib/guide/fights";
 import { buildGearAdvice } from "@/lib/guide/gear";
 import { findDuplicateGear } from "@/lib/guide/storage";
@@ -163,6 +164,8 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
   const plan = buildPlan(s);
   const gear = buildGearAdvice(s, plan.stage.index);
   const fights = buildFightAdvice(s);
+  const accessories = s.gear ? buildAccessoryReport(s.gear.accessories, s.gear.items) : null;
+  const detail = (item: EvaluatedGoal) => goalDetail(item.goal, s, { accessories, fights });
   const [first, ...rest] = plan.next;
   const base = `/player/${encodeURIComponent(s.demo ? "demo" : s.player.name)}`;
 
@@ -219,15 +222,15 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
           {plan.catchUpCount > 0 && (
             <p className="muted">
               {plan.catchUpCount === 1 ? "One goal is" : `${plan.catchUpCount} goals are`} left over from earlier
-              stages. They come first because they take little effort at your level.
+              stages. They come first because they take little effort at your level. Open a goal to see its steps.
             </p>
           )}
           {first ? (
             <>
-              <TooltipGoal item={first} />
+              <TooltipGoal item={first} detail={detail(first)} />
               <ol className="goals" start={2}>
                 {rest.map((item) => (
-                  <GoalItem key={item.goal.id} item={item} />
+                  <GoalItem key={item.goal.id} item={item} detail={detail(item)} />
                 ))}
               </ol>
             </>
@@ -240,7 +243,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
               <h2 id="waiting">Waiting on something else</h2>
               <ul className="goals">
                 {plan.blocked.map((item) => (
-                  <GoalItem key={item.goal.id} item={item} />
+                  <GoalItem key={item.goal.id} item={item} detail={detail(item)} />
                 ))}
               </ul>
             </>
@@ -313,10 +316,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
           {s.gear && (
             <>
               <h2 id="accessories">Accessories</h2>
-              <Accessories
-                report={buildAccessoryReport(s.gear.accessories, s.gear.items)}
-                dataDate={ACCESSORY_DATA_DATE}
-              />
+              <Accessories report={accessories!} dataDate={ACCESSORY_DATA_DATE} />
             </>
           )}
 
