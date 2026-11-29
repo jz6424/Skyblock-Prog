@@ -1,5 +1,6 @@
 import type { DungeonClass, LevelInfo, SkillId, SlayerId } from "./constants";
 import type { GearData } from "./items";
+import type { SbXp } from "./sbxp";
 
 export interface ProfileRef {
   id: string;
@@ -55,6 +56,8 @@ export interface PlayerSnapshot {
     active: { type: string; tier: string } | null;
     all: { type: string; tier: string }[];
   };
+  /** SkyBlock XP split by category, as far as the API lets us rebuild it. */
+  sbxp: SbXp;
   /** Ids donated to the Museum; null when the museum could not be read. */
   museumDonated: string[] | null;
   /** Decoded armor, weapons and tools; null when the Inventory API is off. */

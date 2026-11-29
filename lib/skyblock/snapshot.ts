@@ -16,6 +16,7 @@ import {
   type SlayerId,
 } from "./constants";
 import { readGear, type GearData } from "./items";
+import { computeSbXp } from "./sbxp";
 import type { PlayerSnapshot, ProfileRef, SlayerProgress } from "./types";
 
 type Json = Record<string, unknown>;
@@ -194,7 +195,7 @@ export function buildSnapshot(input: SnapshotInput): PlayerSnapshot {
     ? { level: levelFromSteps(num(input.garden, "garden_experience"), GARDEN_XP_STEPS).level }
     : null;
 
-  return {
+  const base = {
     player,
     profile: profileRef(profile),
     profiles: input.profiles.map(profileRef),
@@ -247,4 +248,5 @@ export function buildSnapshot(input: SnapshotInput): PlayerSnapshot {
     fetchedAt: input.now ?? Date.now(),
     demo: input.demo ?? false,
   };
+  return { ...base, sbxp: computeSbXp(member, profile, base) };
 }

@@ -8,6 +8,7 @@ import { GoalItem, TooltipGoal } from "@/components/GoalCard";
 import { MethodCard } from "@/components/Money";
 import { Museum } from "@/components/Museum";
 import { Spending } from "@/components/Spending";
+import { XpRadar } from "@/components/XpRadar";
 import { StageTrack } from "@/components/StageTrack";
 import { Bar, LevelRow, Panel, SearchForm, formatCompact, formatWhole } from "@/components/ui";
 import { ACCESSORY_DATA_DATE, buildAccessoryReport } from "@/lib/guide/accessories";
@@ -233,6 +234,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
             {s.gear && <a href="#accessories">Accessories</a>}
             {museum && <a href="#museum">Museum</a>}
             <a href="#money">Money</a>
+            <a href="#xp">XP chart</a>
             <a href="#progress">Progress</a>
           </nav>
           <div className="next-head">
@@ -414,6 +416,9 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
               ))}
             </ul>
           </details>
+
+          <h2 id="xp">SkyBlock XP by category</h2>
+          <XpRadar xp={s.sbxp} />
 
           <h2 id="progress">Roadmap progress</h2>
           <ul className="stage-list">

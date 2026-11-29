@@ -71,6 +71,7 @@ takes up to a minute, and the price cache starts empty. A paid instance stays aw
 | `lib/guide/spending.ts` | Ordered spending plan: what the player's coins cover today and how long the rest takes to save for |
 | `lib/guide/npcs.ts`, `lib/data/npcs.json` | NPC islands and coordinates, name matching in text, and the mini map; regenerate with `node scripts/update-npcs.mjs --neu-items <clone>/items` |
 | `lib/guide/focus.ts` | Activity filters for the next-goals list (mining, fishing, making money and so on) |
+| `lib/skyblock/sbxp.ts` | SkyBlock XP split by category, rebuilt from the tasks the API exposes, for the radar chart |
 | `lib/guide/roadmap.ts` | The guide itself as data: stages, goals, gear, sources |
 | `lib/guide/engine.ts` | Evaluates goals against a snapshot and orders the plan |
 | `lib/demo/profile.ts` | Sample profile in the raw API shape |
@@ -95,6 +96,8 @@ target), an optional `blockedBy` prerequisite, a priority and its sources.
   listing can skew one, and reforges, stars and enchantments are not counted.
 - The money-method videos were found by search. Nobody watched them, and the sandbox this was built in
   cannot reach YouTube, so playback is untested.
+- The SkyBlock XP chart is a lower bound per category. The API gives only the total, so the split is
+  rebuilt from tasks with exact wiki rules; bestiary, powder, essence shops and most event tasks are not counted.
 - Money-making rates are reported figures read from search summaries of trackers and forum threads, not
   measured. No video could be opened. Most setup costs are our own estimates and are marked "est."
 - Stage boundaries and Accessory Power targets are rules of thumb and are labelled that way in
