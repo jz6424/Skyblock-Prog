@@ -35,15 +35,20 @@ function Kit({ kit, personal }: { kit: KitCost; personal: boolean }) {
           <li key={line.slot} className={line.owned ? "is-owned" : undefined}>
             <span className="steps-meta">{line.slot}</span> <span className="steps-item">{line.name}</span>{" "}
             <span className="steps-meta">
-              {line.owned ? "you own it" : line.cost === null ? "no live price" : formatCoins(line.cost)}
+              {line.owned
+                ? "you own it"
+                : line.cost === null
+                  ? "no live price"
+                  : `${formatCoins(line.cost)}${line.crafted ? ", cheaper to craft" : ""}`}
             </span>
           </li>
         ))}
       </ul>
       <p className="steps-note">
         {personal ? "Plain items left to buy" : "Plain items"}: {formatCoins(kit.total)}
-        {kit.unpriced > 0 && `, plus ${kit.unpriced} with no live price`}. These are lowest Buy It Now prices
-        without reforges, stars or enchantments, which is why a good setup costs more.
+        {kit.unpriced > 0 && `, plus ${kit.unpriced} with no live price`}. Each is the cheaper of the lowest Buy
+        It Now price and crafting from materials, without reforges, stars or enchantments, which is why a good
+        setup costs more.
       </p>
     </>
   );

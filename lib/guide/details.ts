@@ -274,7 +274,7 @@ function pricedList(report: AccessoryReport, needed: number): DetailItem[] {
     if (total >= needed || picked.length >= 30) break;
     picked.push({
       name: buy.name,
-      meta: `+${buy.gain} power for ${formatCoins(buy.price)}, ${formatCoins(buy.coinsPerPower)} per power${buy.from ? `, upgrade from ${buy.from}` : ""}${buy.obtain ? `. ${buy.obtain}` : ""}`,
+      meta: `+${buy.gain} power for ${formatCoins(buy.price)}, ${formatCoins(buy.coinsPerPower)} per power${buy.from ? `, upgrade from ${buy.from}` : ""}. ${buy.via === "buy" && buy.obtain ? buy.obtain : buy.route}`,
       rarity: buy.rarity,
     });
     total += buy.gain;
@@ -372,7 +372,7 @@ export function goalDetail(
         list = {
           title: `Accessories that would cover it (${items.length})`,
           note: priced
-            ? "Cheapest coins per power first, from live lowest Buy It Now and Bazaar prices. Power values are estimates."
+            ? "Cheapest coins per power first. Each price is the cheaper of buying and crafting at live prices. Power values are estimates."
             : "Lowest rarity first, as a stand-in for price. Power values are estimates, so check the Auction House before buying.",
           items,
         };

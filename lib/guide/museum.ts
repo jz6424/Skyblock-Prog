@@ -1,6 +1,7 @@
 import data from "../data/museum.json";
 import { placeLabel, type OwnedItem } from "../skyblock/items";
-import { sumPrices, type PriceBook } from "./pricing";
+import { bestOffer, describeOffer } from "./crafting";
+import type { PriceBook } from "./pricing";
 
 /**
  * What a player has not yet donated to the Museum, with the SkyBlock XP
@@ -44,8 +45,12 @@ export interface MuseumEntry {
   category: string;
   /** XP gained by donating this, including lower tiers it fills. */
   xp: number;
-  /** Lowest live price in coins; null when it isn't for sale. */
+  /** Cheapest live route in coins, buying or crafting; null when neither is priced. */
   price: number | null;
+  /** How the price is reached, for a single item: craft, forge or buy. */
+  via: "craft" | "forge" | "buy" | null;
+  /** One line comparing crafting with buying; null for sets and unpriced entries. */
+  route: string | null;
   /** SkyBlock XP per million coins. */
   xpPerMillion: number | null;
   /** Where the player already holds it, if they do. */
@@ -88,7 +93,10 @@ export function buildMuseumReport(
     xpMissing += entryXp(id);
     const needs = id in SETS ? setArmor(id) : [id];
     const xp = entryXp(id) + allLower(id).filter((lower) => !filled.has(lower)).reduce((sum, lower) => sum + entryXp(lower), 0);
-    const price = prices ? sumPrices(prices, needs) : null;
+    // A set is the sum of its pieces, each by its own cheapest route.
+    const offers = prices ? needs.map((piece) => bestOffer(piece, prices)) : [];
+    const price = offers.length && offers.every((offer) => offer !== null) ? offers.reduce((sum, offer) => sum + offer!.price, 0) : null;
+    const single = needs.length === 1 ? offers[0] ?? null : null;
     const owned = needs.every((piece) => held.has(piece));
     const entry: MuseumEntry = {
       id,
@@ -96,6 +104,8 @@ export function buildMuseumReport(
       category: (ITEMS[id]?.[2] ?? SETS[id][2]).toLowerCase(),
       xp,
       price,
+      via: single ? single.via : price !== null && offers.some((offer) => offer!.via !== "buy") ? "craft" : price !== null ? "buy" : null,
+      route: single ? describeOffer(single) : null,
       xpPerMillion: price ? xp / (price / 1_000_000) : null,
       where: owned ? placeLabel(held.get(needs[0])!) : null,
     };

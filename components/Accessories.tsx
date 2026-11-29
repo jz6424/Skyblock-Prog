@@ -36,7 +36,7 @@ function UpgradeTip({
           {step.name}{" "}
           <span className="acc-step-rarity">
             {rarityName(step.rarity)}
-            {step.price !== null && `, ${formatCoins(step.price)}`}
+            {step.price !== null && `, ${formatCoins(step.price)}${step.offer && step.offer.via !== "buy" ? ` to ${step.offer.via}` : ""}`}
           </span>
         </span>
       ))}
@@ -164,18 +164,23 @@ export function Accessories({ report, dataDate }: { report: AccessoryReport; dat
                     <span className="dot" />
                     {buy.name}
                     {buy.from && <span className="goal-foot">upgrade from {buy.from}</span>}
-                    {buy.obtain && <span className="goal-foot">{buy.obtain}</span>}
+                    <span className="goal-foot">{buy.route}</span>
+                    {buy.obtain && buy.via === "buy" && <span className="goal-foot">{buy.obtain}</span>}
                   </th>
                   <td>+{buy.gain}</td>
-                  <td>{formatCoins(buy.price)}</td>
+                  <td>
+                    {formatCoins(buy.price)}
+                    <span className="money-est"> {buy.via === "buy" ? "buy" : buy.via}</span>
+                  </td>
                   <td>{formatCoins(buy.coinsPerPower)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           <p className="goal-foot">
-            The 15 cheapest ways to add power, out of {report.bestValue.length} priced. Prices are today&apos;s lowest
-            Buy It Now or Bazaar price for the finished accessory, so crafting an upgrade yourself can cost less.
+            The 15 cheapest ways to add power, out of {report.bestValue.length} priced. Each price is the cheaper of
+            buying the accessory and crafting it from materials at today&apos;s Bazaar and lowest Buy It Now prices.
+            An upgrade&apos;s recipe uses the version you already own, which counts as free.
           </p>
         </>
       ) : (

@@ -1,7 +1,8 @@
 import type { PlayerSnapshot } from "../skyblock/types";
 import { MONEY_METHODS } from "./money-data";
 import type { KitOption, MoneyMethod } from "./money-types";
-import { setPieces, sumPrices, type PriceBook } from "./pricing";
+import { bestOffer } from "./crafting";
+import { setPieces, type PriceBook } from "./pricing";
 
 /**
  * Money-making methods, ranked by coins per hour and by setup cost.
@@ -16,10 +17,22 @@ export type MoneySort = "rate" | "setup" | "payback";
 const mid = (range: [number, number]) => (range[0] + range[1]) / 2;
 const GOOD_PET_TIERS = ["EPIC", "LEGENDARY", "MYTHIC"];
 
-function optionPrice(option: KitOption, prices: PriceBook): number | null {
-  if (option.kind === "item") return prices.price(option.id);
-  if (option.kind === "set") return sumPrices(prices, setPieces(option.prefix));
-  return prices.pet(option.type, option.tiers ?? GOOD_PET_TIERS);
+/** Cheapest route for a kit option, and whether that route is crafting. */
+function optionPrice(option: KitOption, prices: PriceBook): { cost: number; crafted: boolean } | null {
+  if (option.kind === "pet") {
+    const cost = prices.pet(option.type, option.tiers ?? GOOD_PET_TIERS);
+    return cost === null ? null : { cost, crafted: false };
+  }
+  const ids = option.kind === "item" ? [option.id] : setPieces(option.prefix);
+  let cost = 0;
+  let crafted = false;
+  for (const id of ids) {
+    const offer = bestOffer(id, prices);
+    if (!offer) return null;
+    cost += offer.price;
+    crafted ||= offer.via !== "buy";
+  }
+  return { cost, crafted };
 }
 
 function ownsOption(option: KitOption, s: PlayerSnapshot): boolean {
@@ -37,8 +50,10 @@ export interface KitLine {
   /** What fills the slot: the owned option, or the cheapest one to buy. */
   name: string;
   owned: boolean;
-  /** Coins to buy it; 0 when owned, null when no live price exists. */
+  /** Coins to get it; 0 when owned, null when no live price exists. */
   cost: number | null;
+  /** True when crafting it from materials is cheaper than buying it. */
+  crafted: boolean;
 }
 
 export interface KitCost {
@@ -57,14 +72,14 @@ export function kitCost(method: MoneyMethod, prices: PriceBook | null, s?: Playe
   if (!method.kit || !prices) return null;
   const lines: KitLine[] = method.kit.map(({ slot, anyOf }) => {
     const have = s?.gear ? anyOf.find((option) => ownsOption(option, s)) : undefined;
-    if (have) return { slot, name: have.name, owned: true, cost: 0 };
+    if (have) return { slot, name: have.name, owned: true, cost: 0, crafted: false };
     const priced = anyOf
-      .map((option) => ({ option, cost: optionPrice(option, prices) }))
-      .filter((entry): entry is { option: KitOption; cost: number } => entry.cost !== null)
-      .sort((a, b) => a.cost - b.cost)[0];
+      .map((option) => ({ option, quote: optionPrice(option, prices) }))
+      .filter((entry): entry is { option: KitOption; quote: { cost: number; crafted: boolean } } => entry.quote !== null)
+      .sort((a, b) => a.quote.cost - b.quote.cost)[0];
     return priced
-      ? { slot, name: priced.option.name, owned: false, cost: priced.cost }
-      : { slot, name: anyOf.map((option) => option.name).join(" or "), owned: false, cost: null };
+      ? { slot, name: priced.option.name, owned: false, cost: priced.quote.cost, crafted: priced.quote.crafted }
+      : { slot, name: anyOf.map((option) => option.name).join(" or "), owned: false, cost: null, crafted: false };
   });
   return {
     lines,

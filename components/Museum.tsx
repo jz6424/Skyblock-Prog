@@ -18,9 +18,13 @@ function Rows({ entries, owned }: { entries: MuseumEntry[]; owned: boolean }) {
             <th scope="row">
               {entry.name}
               <span className="goal-foot">{entry.category}</span>
+              {!owned && entry.route && entry.via !== "buy" && <span className="goal-foot">{entry.route}</span>}
             </th>
             <td>+{entry.xp}</td>
-            <td>{owned ? entry.where : entry.price === null ? "Not for sale" : formatCoins(entry.price)}</td>
+            <td>
+              {owned ? entry.where : entry.price === null ? "Not for sale" : formatCoins(entry.price)}
+              {!owned && entry.price !== null && entry.via !== "buy" && <span className="money-est"> craft</span>}
+            </td>
             {!owned && <td>{entry.xpPerMillion === null ? "" : entry.xpPerMillion >= 10 ? Math.round(entry.xpPerMillion) : entry.xpPerMillion.toFixed(1)}</td>}
           </tr>
         ))}
@@ -53,7 +57,7 @@ export function Museum({ report, priced, dataDate }: { report: MuseumReport; pri
           <Rows entries={forSale.slice(0, 20)} owned={false} />
           <p className="goal-foot">
             The 20 best of {forSale.length} entries with a live price. {report.toBuy.length - forSale.length} more
-            are not for sale and have to be earned. An armor set is priced as its four armor pieces. Museum entries
+            are not for sale and have to be earned. Prices are the cheaper of buying and crafting from materials. An armor set is priced as its four armor pieces. Museum entries
             and XP from Hypixel&apos;s item data, as of {dataDate}.
           </p>
         </>

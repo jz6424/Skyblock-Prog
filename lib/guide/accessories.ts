@@ -1,6 +1,7 @@
 import data from "../data/accessories.json";
 import { placeLabel, type GearData, type OwnedItem } from "../skyblock/items";
 import { buildQuestGuides, questFor, type QuestGuide } from "./accessory-quests";
+import { bestOffer, describeOffer, type Offer } from "./crafting";
 import type { PriceBook } from "./pricing";
 
 /**
@@ -31,8 +32,10 @@ export interface AccessoryRef {
   name: string;
   rarity: Rarity;
   power: number;
-  /** Lowest live price in coins; null when unknown or not for sale. */
+  /** Cheapest live route in coins, buying or crafting; null when neither is priced. */
   price: number | null;
+  /** The craft-or-buy comparison behind `price`. */
+  offer: Offer | null;
   /** How the game says it is obtained. */
   obtain: string | null;
   /** Name of the quest guide it belongs to, if any. */
@@ -43,6 +46,10 @@ export interface AccessoryRef {
 export interface PowerBuy {
   id: string;
   obtain: string | null;
+  /** "craft", "forge" or "buy": whichever is cheaper right now. */
+  via: Offer["via"];
+  /** One line comparing the two routes. */
+  route: string;
   name: string;
   rarity: Rarity;
   gain: number;
@@ -94,16 +101,19 @@ export interface AccessoryReport {
 const bump = (rarity: Rarity, recombobulated: boolean): Rarity =>
   recombobulated ? RARITIES[Math.min(RARITIES.indexOf(rarity) + 1, RARITIES.length - 1)] : rarity;
 
-function makeRef(prices: PriceBook | null) {
+function makeRef(prices: PriceBook | null, owned: ReadonlySet<string>) {
   return (id: string, recombobulated = false): AccessoryRef => {
     const [name, tier] = ITEMS[id];
     const rarity = bump(tier, recombobulated);
+    // An upgrade's recipe usually takes the version below it, which is free if the player has it.
+    const offer = prices ? bestOffer(id, prices, owned) : null;
     return {
       id,
       name,
       rarity,
       power: POWER[rarity],
-      price: prices?.price(id) ?? null,
+      price: offer?.price ?? null,
+      offer,
       obtain: ITEMS[id][2] ?? null,
       quest: questFor(id),
     };
@@ -123,8 +133,8 @@ export function buildAccessoryReport(
   storage: readonly OwnedItem[] = [],
   prices: PriceBook | null = null,
 ): AccessoryReport {
-  const ref = makeRef(prices);
   const ownedIds = new Set(accessories.owned.map((accessory) => accessory.id));
+  const ref = makeRef(prices, ownedIds);
   const bagNames = new Map(accessories.owned.map((accessory) => [accessory.id, accessory.name]));
 
   // Accessories in the inventory, ender chest or backpacks give no power there.
@@ -171,6 +181,7 @@ export function buildAccessoryReport(
         rarity: "COMMON",
         power: 0,
         price: null,
+        offer: null,
         obtain: null,
         quest: null,
         recombobulated: accessory.recombobulated,
@@ -212,6 +223,8 @@ export function buildAccessoryReport(
       coinsPerPower: target.price / gain,
       from,
       obtain: target.obtain,
+      via: target.offer!.via,
+      route: describeOffer(target.offer!),
     };
   };
   const cheapest = (offers: (PowerBuy | null)[]) =>
