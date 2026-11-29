@@ -45,46 +45,104 @@ function ownsOption(option: KitOption, s: PlayerSnapshot): boolean {
   return setPieces(option.prefix).filter((piece) => ids.has(piece)).length >= 3;
 }
 
+export type OptionStatus = "owned" | "needed" | "upgrade" | "alternative" | "covered";
+
+export interface KitRow {
+  name: string;
+  /** Cheapest live route in coins; null when there is no price. */
+  cost: number | null;
+  crafted: boolean;
+  /**
+   * owned: the player has it. needed: the basic buy for an empty slot.
+   * upgrade: better than what they own or need. alternative: an equal
+   * choice. covered: below what they already own.
+   */
+  status: OptionStatus;
+}
+
 export interface KitLine {
   slot: string;
-  /** What fills the slot: the owned option, or the cheapest one to buy. */
+  optional: boolean;
+  sameLevel: boolean;
+  /** What fills the slot: the best owned option, or the basic one to buy. */
   name: string;
   owned: boolean;
   /** Coins to get it; 0 when owned, null when no live price exists. */
   cost: number | null;
   /** True when crafting it from materials is cheaper than buying it. */
   crafted: boolean;
+  /** Every option for the slot, basic first. */
+  rows: KitRow[];
 }
 
 export interface KitCost {
   lines: KitLine[];
-  /** Coins still to spend on priced slots. */
+  /** Coins still to spend on the basic option of each required slot. */
   total: number;
-  /** Slots with no live price, so the total leaves them out. */
+  /** Required slots with no live price, so the total leaves them out. */
   unpriced: number;
+  /** Coins for the basic option of the optional slots the player lacks. */
+  optionalTotal: number;
+  /** Coins to go from the basic kit to the best option in every slot. */
+  upgradeTotal: number;
 }
 
 /**
- * Price a method's kit from live listings. With a snapshot, slots the
- * player already fills cost nothing. Returns null without a kit or prices.
+ * Price a method's kit from live listings, option by option. With a
+ * snapshot, options the player owns cost nothing and anything better is
+ * marked as an upgrade. Returns null without a kit or prices.
  */
 export function kitCost(method: MoneyMethod, prices: PriceBook | null, s?: PlayerSnapshot): KitCost | null {
   if (!method.kit || !prices) return null;
-  const lines: KitLine[] = method.kit.map(({ slot, anyOf }) => {
-    const have = s?.gear ? anyOf.find((option) => ownsOption(option, s)) : undefined;
-    if (have) return { slot, name: have.name, owned: true, cost: 0, crafted: false };
-    const priced = anyOf
-      .map((option) => ({ option, quote: optionPrice(option, prices) }))
-      .filter((entry): entry is { option: KitOption; quote: { cost: number; crafted: boolean } } => entry.quote !== null)
-      .sort((a, b) => a.quote.cost - b.quote.cost)[0];
-    return priced
-      ? { slot, name: priced.option.name, owned: false, cost: priced.quote.cost, crafted: priced.quote.crafted }
-      : { slot, name: anyOf.map((option) => option.name).join(" or "), owned: false, cost: null, crafted: false };
+  const lines: KitLine[] = method.kit.map(({ slot, options, sameLevel = false, optional = false }) => {
+    const quotes = options.map((option) => optionPrice(option, prices));
+    const ownedFlags = options.map((option) => Boolean(s?.gear) && ownsOption(option, s!));
+    const ownedIndex = ownedFlags.lastIndexOf(true);
+    // With nothing owned, the basic buy is the cheapest priced option (the first one if none has a price).
+    let pick = 0;
+    quotes.forEach((quote, index) => {
+      if (quote && (!quotes[pick] || quote.cost < quotes[pick]!.cost)) pick = index;
+    });
+    const floor = ownedIndex >= 0 ? ownedIndex : pick;
+    const rows: KitRow[] = options.map((option, index) => ({
+      name: option.name,
+      cost: quotes[index]?.cost ?? null,
+      crafted: quotes[index]?.crafted ?? false,
+      status: ownedFlags[index]
+        ? "owned"
+        : ownedIndex < 0 && index === pick
+          ? "needed"
+          : sameLevel
+            ? "alternative"
+            : index > floor
+              ? "upgrade"
+              : "covered",
+    }));
+    const chosen = ownedIndex >= 0 ? ownedIndex : pick;
+    return {
+      slot,
+      optional,
+      sameLevel,
+      name: options[chosen].name,
+      owned: ownedIndex >= 0,
+      cost: ownedIndex >= 0 ? 0 : quotes[pick]?.cost ?? null,
+      crafted: ownedIndex >= 0 ? false : quotes[pick]?.crafted ?? false,
+      rows,
+    };
   });
+  const required = lines.filter((line) => !line.optional);
+  // The step from what fills each slot now to its top option.
+  const upgradeTotal = lines.reduce((sum, line) => {
+    if (line.sameLevel) return sum;
+    const top = line.rows[line.rows.length - 1];
+    return top.status === "upgrade" && top.cost !== null ? sum + top.cost : sum;
+  }, 0);
   return {
     lines,
-    total: lines.reduce((sum, line) => sum + (line.cost ?? 0), 0),
-    unpriced: lines.filter((line) => line.cost === null).length,
+    total: required.reduce((sum, line) => sum + (line.cost ?? 0), 0),
+    unpriced: required.filter((line) => line.cost === null).length,
+    optionalTotal: lines.filter((line) => line.optional).reduce((sum, line) => sum + (line.cost ?? 0), 0),
+    upgradeTotal,
   };
 }
 
@@ -125,7 +183,8 @@ export interface MethodStatus {
 function missingShare(method: MoneyMethod, mine: KitCost, prices: PriceBook | null): number {
   const full = kitCost(method, prices);
   if (full && full.unpriced === 0 && mine.unpriced === 0 && full.total > 0) return Math.min(1, mine.total / full.total);
-  return mine.lines.filter((line) => !line.owned).length / mine.lines.length;
+  const required = mine.lines.filter((line) => !line.optional);
+  return required.filter((line) => !line.owned).length / Math.max(1, required.length);
 }
 
 export function methodStatus(method: MoneyMethod, s: PlayerSnapshot, prices: PriceBook | null = null): MethodStatus {

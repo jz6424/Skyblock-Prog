@@ -47,36 +47,53 @@ describe("setup kits", () => {
     MINERAL_BOOTS: 5e6,
   });
 
-  it("prices the cheapest option for each slot", () => {
+  it("prices the cheapest option as the basic pick and marks the rest as upgrades", () => {
     const kit = kitCost(method("quartz-mining"), prices)!;
-    expect(kit.lines.map((l) => [l.slot, l.name, l.cost])).toEqual([
-      ["Drill", "Titanium Drill DR-X355", 40e6],
-      ["Pet", "Scatha pet", 60e6],
-      ["Boots", "Mineral Boots", 5e6],
-    ]);
+    const drill = kit.lines.find((line) => line.slot === "Drill")!;
+    expect(drill).toMatchObject({ name: "Titanium Drill DR-X355", cost: 40e6, owned: false });
+    const status = Object.fromEntries(drill.rows.map((row) => [row.name, row.status]));
+    // The Ruby Drill has no price here and sits below the pick; Divan's Drill is above it.
+    expect(status["Titanium Drill DR-X355"]).toBe("needed");
+    expect(status["Ruby Drill TX-15"]).toBe("covered");
+    expect(status["Divan's Drill"]).toBe("upgrade");
+    // Required slots only: drill 40M, pet 60M, boots 5M. Mining armor is optional.
     expect(kit.total).toBe(105e6);
+    expect(kit.lines.find((line) => line.slot === "Armor")!.optional).toBe(true);
+    // Going to the best drill costs its full price on top.
+    expect(kit.upgradeTotal).toBe(900e6);
   });
 
-  it("charges nothing for gear the player already owns", () => {
+  it("charges nothing for gear the player already owns and ranks options around it", () => {
     const s = demo();
-    s.gear!.items.push(held("DIVAN_DRILL", "museum"));
+    s.gear!.items.push(held("TITANIUM_DRILL_3", "museum"));
     s.pets.all.push({ type: "SCATHA", tier: "RARE" });
     const status = methodStatus(method("quartz-mining"), s, prices);
-    expect(status.kit!.lines.map((l) => [l.name, l.owned, l.cost])).toEqual([
-      ["Divan's Drill", true, 0],
-      ["Scatha pet", true, 0],
-      ["Mineral Boots", false, 5e6],
-    ]);
+    const drill = status.kit!.lines.find((line) => line.slot === "Drill")!;
+    expect(drill).toMatchObject({ name: "Titanium Drill DR-X555", owned: true, cost: 0 });
+    const rows = Object.fromEntries(drill.rows.map((row) => [row.name, row.status]));
+    expect(rows["Titanium Drill DR-X555"]).toBe("owned");
+    expect(rows["Titanium Drill DR-X355"]).toBe("covered");
+    expect(rows["Divan's Drill"]).toBe("upgrade");
+    expect(status.kit!.total).toBe(5e6);
     // 5M of a 105M gear list is missing, so the 60M to 250M base scales to that share.
     expect(status.yourSetup![0]).toBeCloseTo((60 * 5) / 105);
     expect(status.yourSetup![1]).toBeCloseTo((250 * 5) / 105);
     expect(status.affordable).toBe(true);
   });
 
+  it("treats same-level options as alternatives, not upgrades", () => {
+    const s = demo();
+    s.gear!.items.push(held("HYPERION"));
+    const weapon = kitCost(method("master-mode"), book({ HYPERION: 1e9, TERMINATOR: 9e8, DARK_CLAYMORE: 3e8 }), s)!.lines.find(
+      (line) => line.slot === "Weapon",
+    )!;
+    expect(weapon.rows.map((row) => row.status)).toEqual(["owned", "alternative", "alternative"]);
+  });
+
   it("falls back to the estimate when a slot has no price", () => {
     const kit = kitCost(method("quartz-mining"), book({ MINERAL_BOOTS: 5e6 }))!;
     expect(kit.unpriced).toBe(2);
-    // Without full prices the share is counted in slots: the demo player lacks all three.
+    // Without full prices the share is counted in required slots: the demo player lacks all three.
     expect(methodStatus(method("quartz-mining"), demo(), book({ MINERAL_BOOTS: 5e6 })).yourSetup).toEqual([60, 250]);
     const hidden = demo();
     hidden.gear = null;

@@ -5,6 +5,7 @@ import {
   kitCost,
   paybackHours,
   type KitCost,
+  type KitRow,
   type MethodStatus,
   type MoneyMethod,
 } from "@/lib/guide/money";
@@ -27,30 +28,76 @@ export function payback(method: MoneyMethod) {
   return hours < 10 ? `${hours.toFixed(1)} h` : `${Math.round(hours)} h`;
 }
 
-/** The gear a method needs, with what is owned and what each missing piece costs. */
+const STATUS: Record<KitRow["status"], string> = {
+  owned: "You own this",
+  needed: "Basic pick",
+  upgrade: "Upgrade",
+  alternative: "Alternative",
+  covered: "Below what you own",
+};
+
+function price(row: KitRow) {
+  if (row.status === "owned") return "";
+  if (row.cost === null) return "no live price";
+  return `${formatCoins(row.cost)}${row.crafted ? ", craft" : ""}`;
+}
+
+/** Every item a method uses, slot by slot: what is owned, the basic pick, and the upgrades. */
 function Kit({ kit, personal }: { kit: KitCost; personal: boolean }) {
   return (
     <>
-      <p className="steps-list-title">{personal ? "Gear list and what you own" : "Gear list at live prices"}</p>
-      <ul className="steps-list kit">
+      <p className="steps-list-title">{personal ? "Itemized setup, checked against what you own" : "Itemized setup at live prices"}</p>
+      <table className="kit-table">
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col">Status</th>
+            <th scope="col">Price</th>
+          </tr>
+        </thead>
         {kit.lines.map((line) => (
-          <li key={line.slot} className={line.owned ? "is-owned" : undefined}>
-            <span className="steps-meta">{line.slot}</span> <span className="steps-item">{line.name}</span>{" "}
-            <span className="steps-meta">
-              {line.owned
-                ? "you own it"
-                : line.cost === null
-                  ? "no live price"
-                  : `${formatCoins(line.cost)}${line.crafted ? ", cheaper to craft" : ""}`}
-            </span>
-          </li>
+          <tbody key={line.slot}>
+            <tr className="kit-slot">
+              <th scope="rowgroup" colSpan={3}>
+                {line.slot}
+                {line.optional && <span className="money-est"> optional</span>}
+                {line.sameLevel && <span className="money-est"> any one of these</span>}
+              </th>
+            </tr>
+            {line.rows.map((row) => (
+              <tr key={row.name} className={`kit-${row.status}`}>
+                <td>{row.name}</td>
+                <td>{row.status === "covered" && !line.owned ? "Lower tier" : STATUS[row.status]}</td>
+                <td>{price(row)}</td>
+              </tr>
+            ))}
+          </tbody>
         ))}
-      </ul>
+      </table>
+      <dl className="kit-totals">
+        <div>
+          <dt>{personal ? "Basic setup, left to buy" : "Basic setup"}</dt>
+          <dd>
+            {formatCoins(kit.total)}
+            {kit.unpriced > 0 && `, plus ${kit.unpriced} with no live price`}
+          </dd>
+        </div>
+        {kit.optionalTotal > 0 && (
+          <div>
+            <dt>Optional extras</dt>
+            <dd>{formatCoins(kit.optionalTotal)}</dd>
+          </div>
+        )}
+        {kit.upgradeTotal > 0 && (
+          <div>
+            <dt>Best option in every slot</dt>
+            <dd>{formatCoins(kit.upgradeTotal)} more</dd>
+          </div>
+        )}
+      </dl>
       <p className="steps-note">
-        {personal ? "Plain items left to buy" : "Plain items"}: {formatCoins(kit.total)}
-        {kit.unpriced > 0 && `, plus ${kit.unpriced} with no live price`}. Each is the cheaper of the lowest Buy
-        It Now price and crafting from materials, without reforges, stars or enchantments, which is why a good
-        setup costs more.
+        Options run from basic to best in each slot. Prices are the cheaper of the lowest Buy It Now listing and
+        crafting from materials, for the bare item without reforges, stars or enchantments.
       </p>
     </>
   );

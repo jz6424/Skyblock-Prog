@@ -43,19 +43,32 @@ const F_BEST = { label: "forum: best way to make a lot, Aug 2026", url: "https:/
 const F_PASSIVE = { label: "forum: passive money, 2026", url: "https://hypixel.net/threads/passive-money.6140155/" };
 
 const ANY_TIER = ["COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"];
+// Option lists run from the most basic to the best.
 const DRILL = [
-  item("DIVAN_DRILL", "Divan's Drill"),
-  item("TITANIUM_DRILL_4", "Titanium Drill DR-X655"),
-  item("TITANIUM_DRILL_3", "Titanium Drill DR-X555"),
-  item("TITANIUM_DRILL_2", "Titanium Drill DR-X455"),
-  item("TITANIUM_DRILL_1", "Titanium Drill DR-X355"),
-  item("GEMSTONE_DRILL_4", "Jasper Drill X"),
-  item("GEMSTONE_DRILL_3", "Topaz Drill KGR-12"),
-  item("GEMSTONE_DRILL_2", "Gemstone Drill LT-522"),
   item("GEMSTONE_DRILL_1", "Ruby Drill TX-15"),
+  item("GEMSTONE_DRILL_2", "Gemstone Drill LT-522"),
+  item("TITANIUM_DRILL_1", "Titanium Drill DR-X355"),
+  item("GEMSTONE_DRILL_3", "Topaz Drill KGR-12"),
+  item("TITANIUM_DRILL_2", "Titanium Drill DR-X455"),
+  item("TITANIUM_DRILL_3", "Titanium Drill DR-X555"),
+  item("GEMSTONE_DRILL_4", "Jasper Drill X"),
+  item("TITANIUM_DRILL_4", "Titanium Drill DR-X655"),
+  item("DIVAN_DRILL", "Divan's Drill"),
 ];
-const MINING_ARMOR = [armor("DIVAN", "Armor of Divan"), armor("SORROW", "Sorrow armor")];
+const MINING_ARMOR = [armor("SORROW", "Sorrow armor"), armor("DIVAN", "Armor of Divan")];
 const WITHER_ARMOR = [armor("POWER_WITHER", "Necron's armor"), armor("WISE_WITHER", "Storm's armor"), armor("TANK_WITHER", "Goldor's armor")];
+const LAVA_ROD = [
+  item("STARTER_LAVA_ROD", "Starter Lava Rod"),
+  item("MAGMA_ROD", "Magma Rod"),
+  item("INFERNO_ROD", "Inferno Rod"),
+  item("HELLFIRE_ROD", "Hellfire Rod"),
+];
+const FARM_ARMOR = [
+  armor("FARM_SUIT", "Farm Suit"),
+  armor("CROPIE", "Cropie armor"),
+  armor("SQUASH", "Squash armor"),
+  armor("FERMENTO", "Fermento armor"),
+];
 
 // YouTube guides, found by search in November 2026. Titles are as listed; the videos were not watched.
 const V_KUUDRA = { id: "J_KzCK1oxLs", title: "The ULTIMATE Kuudra Guide (April 2026)" };
@@ -85,12 +98,16 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     confidence: "high",
     what: "Run the top Kuudra tier with a party of four and sell the chest loot.",
     kit: [
-      { slot: "Mage weapon", anyOf: [item("HYPERION", "Hyperion")] },
-      { slot: "Bow", anyOf: [item("TERMINATOR", "Terminator")] },
-      { slot: "Mage armor", anyOf: [armor("AURORA", "Aurora armor"), armor("FIERY_AURORA", "Fiery Aurora armor"), armor("INFERNAL_AURORA", "Infernal Aurora armor")] },
-      { slot: "Damage armor", anyOf: [armor("TERROR", "Terror armor"), armor("FIERY_TERROR", "Fiery Terror armor"), armor("INFERNAL_TERROR", "Infernal Terror armor")] },
-      { slot: "Movement", anyOf: [item("ASPECT_OF_THE_VOID", "Aspect of the Void")] },
-      { slot: "Pet", anyOf: [pet("GOLDEN_DRAGON", "Golden Dragon pet", ["LEGENDARY"])] },
+      { slot: "Mage weapon", options: [item("HYPERION", "Hyperion")] },
+      { slot: "Bow", options: [item("TERMINATOR", "Terminator")] },
+      { slot: "Mage armor", options: [armor("AURORA", "Aurora armor"), armor("FIERY_AURORA", "Fiery Aurora armor"), armor("INFERNAL_AURORA", "Infernal Aurora armor")] },
+      { slot: "Damage armor", options: [armor("TERROR", "Terror armor"), armor("FIERY_TERROR", "Fiery Terror armor"), armor("INFERNAL_TERROR", "Infernal Terror armor")] },
+      { slot: "Movement", options: [item("ASPECT_OF_THE_VOID", "Aspect of the Void")] },
+      { slot: "Lava rod", options: LAVA_ROD },
+      { slot: "Pet", options: [pet("GOLDEN_DRAGON", "Golden Dragon pet", ["LEGENDARY"])] },
+      { slot: "Healing", options: [item("WAND_OF_ATONEMENT", "Wand of Atonement")], optional: true },
+      { slot: "Damage soak", options: [item("WITHER_CLOAK", "Wither Cloak Sword")], optional: true },
+      { slot: "Power orb", options: [item("OVERFLUX_POWER_ORB", "Overflux Power Orb"), item("PLASMAFLUX_POWER_ORB", "Plasmaflux Power Orb")], optional: true },
     ],
     requires: [skillAt("combat", 22, "Combat"), kuudraCleared(4, "Fiery")],
     buildUp: [
@@ -115,9 +132,12 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     confidence: "low",
     what: "Run the fourth Kuudra tier with a party and sell the chest loot.",
     kit: [
-      { slot: "Weapon", anyOf: [item("HYPERION", "Hyperion"), item("TERMINATOR", "Terminator")] },
-      { slot: "Armor", anyOf: [armor("AURORA", "Aurora armor"), armor("TERROR", "Terror armor"), armor("BURNING_AURORA", "Burning Aurora armor"), armor("BURNING_TERROR", "Burning Terror armor")] },
-      { slot: "Movement", anyOf: [item("ASPECT_OF_THE_VOID", "Aspect of the Void")] },
+      { slot: "Weapon", options: [item("HYPERION", "Hyperion"), item("TERMINATOR", "Terminator")], sameLevel: true },
+      { slot: "Mage armor", options: [armor("AURORA", "Aurora armor"), armor("BURNING_AURORA", "Burning Aurora armor"), armor("FIERY_AURORA", "Fiery Aurora armor")] },
+      { slot: "Damage armor", options: [armor("TERROR", "Terror armor"), armor("BURNING_TERROR", "Burning Terror armor"), armor("FIERY_TERROR", "Fiery Terror armor")], optional: true },
+      { slot: "Movement", options: [item("ASPECT_OF_THE_VOID", "Aspect of the Void")] },
+      { slot: "Lava rod", options: LAVA_ROD },
+      { slot: "Healing", options: [item("WAND_OF_ATONEMENT", "Wand of Atonement")], optional: true },
     ],
     requires: [skillAt("combat", 22, "Combat"), kuudraCleared(3, "Burning")],
     buildUp: [
@@ -142,10 +162,11 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     confidence: "low",
     what: "Kill tier 4 Blaze slayer bosses back to back and sell the drops.",
     kit: [
-      { slot: "Fire dagger", anyOf: [item("BURSTFIRE_DAGGER", "Kindlebane Dagger"), item("HEARTFIRE_DAGGER", "Pyrochaos Dagger")] },
-      { slot: "Maw dagger", anyOf: [item("BURSTMAW_DAGGER", "Mawdredge Dagger"), item("HEARTMAW_DAGGER", "Deathripper Dagger")] },
-      { slot: "Bow", anyOf: [item("TERMINATOR", "Terminator")] },
-      { slot: "Armor", anyOf: [armor("POWER_WITHER", "Necron's armor"), armor("CRIMSON", "Crimson armor")] },
+      { slot: "Fire dagger", options: [item("FIREDUST_DAGGER", "Firedust Dagger"), item("BURSTFIRE_DAGGER", "Kindlebane Dagger"), item("HEARTFIRE_DAGGER", "Pyrochaos Dagger")] },
+      { slot: "Maw dagger", options: [item("MAWDUST_DAGGER", "Twilight Dagger"), item("BURSTMAW_DAGGER", "Mawdredge Dagger"), item("HEARTMAW_DAGGER", "Deathripper Dagger")] },
+      { slot: "Bow", options: [item("JUJU_SHORTBOW", "Juju Shortbow"), item("TERMINATOR", "Terminator")] },
+      { slot: "Armor", options: [armor("CRIMSON", "Crimson armor"), armor("POWER_WITHER", "Necron's armor")], sameLevel: true },
+      { slot: "Healing", options: [item("WAND_OF_ATONEMENT", "Wand of Atonement")], optional: true },
     ],
     requires: [skillAt("combat", 22, "Combat"), slayerTierKilled("enderman", 3, "Voidgloom")],
     buildUp: [
@@ -169,9 +190,10 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     confidence: "low",
     what: "Kill Ghosts in The Mist of the Dwarven Mines for their coin and Sorrow drops.",
     kit: [
-      { slot: "Weapon", anyOf: [item("GIANTS_SWORD", "Giant's Sword"), item("DARK_CLAYMORE", "Dark Claymore")] },
-      { slot: "Armor", anyOf: [armor("POWER_WITHER", "Necron's armor"), armor("CRIMSON", "Crimson armor"), armor("SORROW", "Sorrow armor"), armor("SHADOW_ASSASSIN", "Shadow Assassin armor")] },
-      { slot: "Pet", anyOf: [pet("MITHRIL_GOLEM", "Legendary Mithril Golem pet", ["LEGENDARY"])] },
+      { slot: "Weapon", options: [item("SOUL_WHIP", "Soul Whip"), item("GIANTS_SWORD", "Giant's Sword"), item("DARK_CLAYMORE", "Dark Claymore")] },
+      { slot: "Armor", options: [armor("SHADOW_ASSASSIN", "Shadow Assassin armor"), armor("SORROW", "Sorrow armor"), armor("CRIMSON", "Crimson armor"), armor("POWER_WITHER", "Necron's armor")] },
+      { slot: "Pet", options: [pet("MITHRIL_GOLEM", "Legendary Mithril Golem pet", ["LEGENDARY"]), pet("GOLDEN_DRAGON", "Golden Dragon pet", ["LEGENDARY"])] },
+      { slot: "Helmet", options: [item("WARDEN_HELMET", "Warden Helmet")], optional: true },
     ],
     requires: [skillAt("mining", 12, "Mining")],
     buildUp: [
@@ -196,9 +218,10 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     confidence: "low",
     what: "Spawn Mineshafts in the Glacite Tunnels, then mine their gemstones and loot the corpses.",
     kit: [
-      { slot: "Drill (Breaking Power 9)", anyOf: [item("DIVAN_DRILL", "Divan's Drill"), item("TITANIUM_DRILL_4", "Titanium Drill DR-X655")] },
-      { slot: "Armor", anyOf: MINING_ARMOR },
-      { slot: "Pet", anyOf: [pet("GLACITE_GOLEM", "Glacite Golem pet", ANY_TIER), pet("SCATHA", "Scatha pet", ANY_TIER)] },
+      { slot: "Drill (Breaking Power 9)", options: [item("TITANIUM_DRILL_4", "Titanium Drill DR-X655"), item("DIVAN_DRILL", "Divan's Drill")] },
+      { slot: "Armor", options: MINING_ARMOR },
+      { slot: "Pet", options: [pet("GLACITE_GOLEM", "Glacite Golem pet", ANY_TIER), pet("SCATHA", "Scatha pet", ANY_TIER)], sameLevel: true },
+      { slot: "Light", options: [item("GLACITE_LANTERN", "Glacite Lantern"), item("WILL_O_WISP", "Will-o'-wisp")], sameLevel: true },
     ],
     requires: [hotmAt(7)],
     buildUp: [
@@ -224,9 +247,10 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     confidence: "medium",
     what: "Circle three Quartz veins on the Crimson Isle and sell the Quartz on the Bazaar.",
     kit: [
-      { slot: "Drill", anyOf: DRILL },
-      { slot: "Pet", anyOf: [pet("SCATHA", "Scatha pet", ANY_TIER)] },
-      { slot: "Boots", anyOf: [item("MINERAL_BOOTS", "Mineral Boots")] },
+      { slot: "Drill", options: DRILL },
+      { slot: "Pet", options: [pet("SCATHA", "Scatha pet", ANY_TIER), pet("SCATHA", "Epic or better Scatha pet")] },
+      { slot: "Boots", options: [item("MINERAL_BOOTS", "Mineral Boots")] },
+      { slot: "Armor", options: MINING_ARMOR, optional: true },
     ],
     requires: [skillAt("combat", 22, "Combat"), skillAt("mining", 12, "Mining")],
     buildUp: [
@@ -252,8 +276,9 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     confidence: "low",
     what: "Dig up burrows with an Ancestral Spade while Diana is mayor and sell the drops.",
     kit: [
-      { slot: "Spade", anyOf: [item("ANCESTRAL_SPADE", "Ancestral Spade")] },
-      { slot: "Pet", anyOf: [pet("GRIFFIN", "Griffin pet", ANY_TIER)] },
+      { slot: "Spade", options: [item("ANCESTRAL_SPADE", "Ancestral Spade")] },
+      { slot: "Pet", options: [pet("GRIFFIN", "Griffin pet", ANY_TIER), pet("GRIFFIN", "Legendary Griffin pet", ["LEGENDARY"])] },
+      { slot: "Weapon", options: [item("DAEDALUS_AXE", "Daedalus Blade")], optional: true },
     ],
     requires: [skillAt("combat", 15, "Combat")],
     buildUp: [
@@ -278,8 +303,9 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     confidence: "medium",
     what: "Mine Opal gemstone veins in the Smoldering Tomb on the Crimson Isle.",
     kit: [
-      { slot: "Drill", anyOf: DRILL },
-      { slot: "Pet", anyOf: [pet("SCATHA", "Scatha pet", ANY_TIER)] },
+      { slot: "Drill", options: DRILL },
+      { slot: "Pet", options: [pet("SCATHA", "Scatha pet", ANY_TIER), pet("SCATHA", "Epic or better Scatha pet")] },
+      { slot: "Armor", options: MINING_ARMOR, optional: true },
     ],
     requires: [skillAt("combat", 22, "Combat"), skillAt("mining", 12, "Mining")],
     buildUp: [
@@ -303,8 +329,9 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     confidence: "medium",
     what: "Clear the top Master Mode floors and sell the chest drops.",
     kit: [
-      { slot: "Armor", anyOf: WITHER_ARMOR },
-      { slot: "Weapon", anyOf: [item("HYPERION", "Hyperion"), item("TERMINATOR", "Terminator"), item("DARK_CLAYMORE", "Dark Claymore")] },
+      { slot: "Armor", options: WITHER_ARMOR, sameLevel: true },
+      { slot: "Weapon", options: [item("HYPERION", "Hyperion"), item("TERMINATOR", "Terminator"), item("DARK_CLAYMORE", "Dark Claymore")], sameLevel: true },
+      { slot: "Pet", options: [pet("GOLDEN_DRAGON", "Golden Dragon pet", ["LEGENDARY"])], optional: true },
     ],
     requires: [floorCleared(7), cataAt(34)],
     buildUp: [
@@ -329,9 +356,10 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     confidence: "medium",
     what: "Farm crops to spawn Pests, kill them, and sell the crops and pest drops.",
     kit: [
-      { slot: "Armor", anyOf: [armor("FERMENTO", "Fermento armor")] },
-      { slot: "Farming pet", anyOf: [pet("MOOSHROOM_COW", "Mooshroom Cow pet"), pet("ELEPHANT", "Elephant pet")] },
-      { slot: "Pest killing pet", anyOf: [pet("HEDGEHOG", "Hedgehog pet", ANY_TIER)] },
+      { slot: "Armor", options: FARM_ARMOR },
+      { slot: "Farming pet", options: [pet("MOOSHROOM_COW", "Mooshroom Cow pet"), pet("ELEPHANT", "Elephant pet"), pet("ROSE_DRAGON", "Rose Dragon pet", ["LEGENDARY", "MYTHIC"])] },
+      { slot: "Pest spawning pet", options: [pet("SLUG", "Slug pet", ANY_TIER), pet("MOSQUITO", "Mosquito pet")] },
+      { slot: "Pest killing pet", options: [pet("HEDGEHOG", "Hedgehog pet", ANY_TIER)] },
     ],
     requires: [gardenUnlocked, skillAt("farming", 40, "Farming")],
     buildUp: [
@@ -356,8 +384,8 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     confidence: "medium",
     what: "Mine gemstone veins along a route in the Crystal Hollows and sell the gems.",
     kit: [
-      { slot: "Drill", anyOf: DRILL },
-      { slot: "Armor", anyOf: MINING_ARMOR },
+      { slot: "Drill", options: DRILL },
+      { slot: "Armor", options: MINING_ARMOR },
     ],
     requires: [hotmAt(4)],
     buildUp: [
@@ -381,6 +409,10 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     setupEstimated: false,
     confidence: "high",
     what: "Farm one crop on full Garden plots and sell it.",
+    kit: [
+      { slot: "Armor", options: FARM_ARMOR },
+      { slot: "Pet", options: [pet("RABBIT", "Rabbit pet", ANY_TIER), pet("MOOSHROOM_COW", "Mooshroom Cow pet"), pet("ELEPHANT", "Elephant pet")] },
+    ],
     requires: [gardenUnlocked],
     buildUp: [
       "Unlock the Garden at SkyBlock level 5 by talking to Sam",
@@ -467,8 +499,8 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     confidence: "low",
     what: "Kill Zealots in the Dragon's Nest for Summoning Eyes.",
     kit: [
-      { slot: "Armor", anyOf: [armor("END", "Ender armor")] },
-      { slot: "Weapon", anyOf: [item("ASPECT_OF_THE_END", "Aspect of the End"), item("ASPECT_OF_THE_VOID", "Aspect of the Void")] },
+      { slot: "Armor", options: [armor("END", "Ender armor")] },
+      { slot: "Weapon", options: [item("ASPECT_OF_THE_END", "Aspect of the End"), item("ASPECT_OF_THE_VOID", "Aspect of the Void")] },
     ],
     requires: [skillAt("combat", 12, "Combat")],
     buildUp: [
@@ -491,6 +523,9 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     setupEstimated: true,
     confidence: "medium",
     what: "Mine Mithril in the Dwarven Mines and sell it or forge it.",
+    kit: [
+      { slot: "Tool", options: [item("MITHRIL_PICKAXE", "Mithril Pickaxe"), item("TITANIUM_PICKAXE", "Titanium Pickaxe"), item("MITHRIL_DRILL_1", "Mithril Drill SX-R226"), item("MITHRIL_DRILL_2", "Mithril Drill SX-R326")] },
+    ],
     requires: [skillAt("mining", 12, "Mining")],
     buildUp: [
       "Reach Mining 12 and talk to Rhys to enter the Dwarven Mines",

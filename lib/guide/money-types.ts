@@ -19,7 +19,12 @@ export type KitOption =
 /** A piece of the setup; any one of the options fills it. */
 export interface KitSlot {
   slot: string;
-  anyOf: KitOption[];
+  /** Ordered from the most basic to the best. */
+  options: KitOption[];
+  /** The options are equals for different classes or tastes, not steps up. */
+  sameLevel?: boolean;
+  /** Helpful but not needed to start; left out of the basic total. */
+  optional?: boolean;
 }
 
 export const item = (id: string, name: string): KitOption => ({ kind: "item", id, name });

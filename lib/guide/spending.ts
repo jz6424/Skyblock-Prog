@@ -160,7 +160,7 @@ export function buildSpendingPlan(
       benefit: `About ${coinsText(extra)} more an hour than ${beats}${status.method.confidence === "low" ? " (a low-confidence figure)" : ""}`,
       rate: `pays for itself in ${payback < 1 ? "under an hour" : `about ${payback < 10 ? payback.toFixed(1) : Math.round(payback)} hours`}`,
       lines: status.kit!.lines
-        .filter((line) => !line.owned)
+        .filter((line) => !line.owned && !line.optional)
         .map((line) => `${line.name}: ${line.cost === null ? "no live price" : coinsText(line.cost)}${line.crafted ? ", cheaper to craft" : ""}`),
       tier: payback <= PAYBACK_LIMIT_HOURS ? 1 : 5,
       order: picked,
