@@ -16,6 +16,7 @@ import {
   type SlayerId,
 } from "./constants";
 import { readGear, type GearData } from "./items";
+import { petLevel } from "./pets";
 import { computeSbXp } from "./sbxp";
 import type { PlayerSnapshot, ProfileRef, SlayerProgress } from "./types";
 
@@ -85,6 +86,12 @@ function highestCompleted(completions: Json | null): number {
  */
 function lifetimePowder(member: Json, kind: string): number {
   return num(member, `mining_core.powder_${kind}`) + num(member, `mining_core.powder_spent_${kind}`);
+}
+
+function describePet(pet: Json) {
+  const type = String(pet.type);
+  const tier = String(pet.tier);
+  return { type, tier, level: petLevel(type, tier, typeof pet.exp === "number" ? pet.exp : 0).level };
 }
 
 export interface SnapshotInput {
@@ -232,8 +239,8 @@ export function buildSnapshot(input: SnapshotInput): PlayerSnapshot {
     accessoryPower: typeof power === "number" ? power : null,
     pets: {
       count: pets.length,
-      active: activePet ? { type: String(activePet.type), tier: String(activePet.tier) } : null,
-      all: pets.map((pet) => ({ type: String(pet.type), tier: String(pet.tier) })),
+      active: activePet ? describePet(activePet) : null,
+      all: pets.map(describePet),
     },
     gear,
     museumDonated,

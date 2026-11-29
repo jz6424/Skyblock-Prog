@@ -53,8 +53,8 @@ export interface PlayerSnapshot {
   accessoryPower: number | null;
   pets: {
     count: number;
-    active: { type: string; tier: string } | null;
-    all: { type: string; tier: string }[];
+    active: { type: string; tier: string; level: number } | null;
+    all: { type: string; tier: string; level: number }[];
   };
   /** SkyBlock XP split by category, as far as the API lets us rebuild it. */
   sbxp: SbXp;

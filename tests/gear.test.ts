@@ -164,7 +164,8 @@ describe("gear advice", () => {
     expect(bySlot.mining.have?.name).toBe("Mithril Drill SX-R226");
     expect(bySlot.mining.polish).toEqual([]);
     expect(bySlot.mining.next?.blockedBy).toBe("Needs Heart of the Mountain tier 5");
-    expect(bySlot.pet.have?.name).toBe("Epic Tiger");
+    // The demo Tiger has 9.2M XP: 16 rarity steps in for Epic.
+    expect(bySlot.pet.have?.name).toMatch(/^Epic Tiger, level \d+$/);
     expect(bySlot.pet.next?.picks).toEqual(["Epic or Legendary Ender Dragon", "Legendary Golden Dragon"]);
   });
 
@@ -178,7 +179,7 @@ describe("gear advice", () => {
   it("needs three armor pieces to count a set and ignores low-rarity pets", () => {
     const s = demo();
     s.gear = { ...DEMO_GEAR, items: DEMO_GEAR.items.filter((item) => !/LEGGINGS|BOOTS/.test(item.id)) };
-    s.pets.all = [{ type: "TIGER", tier: "RARE" }];
+    s.pets.all = [{ type: "TIGER", tier: "RARE", level: 50 }];
     const advice = buildGearAdvice(s, 2)!;
     expect(advice.find((a) => a.ladder.id === "armor")!.have).toBeNull();
     expect(advice.find((a) => a.ladder.id === "pet")!.have).toBeNull();

@@ -139,6 +139,17 @@ function Stats({ s }: { s: PlayerSnapshot }) {
             <dd>{s.accessoryPower === null ? "Unknown" : formatWhole(s.accessoryPower)}</dd>
           </div>
           <div>
+            <dt>Active pet</dt>
+            <dd>
+              {s.pets.active
+                ? `${s.pets.active.tier[0]}${s.pets.active.tier.slice(1).toLowerCase()} ${s.pets.active.type
+                    .toLowerCase()
+                    .replace(/_/g, " ")
+                    .replace(/\b\w/g, (letter) => letter.toUpperCase())}, level ${s.pets.active.level}`
+                : "None"}
+            </dd>
+          </div>
+          <div>
             <dt>Fairy souls</dt>
             <dd>{s.fairySouls}</dd>
           </div>

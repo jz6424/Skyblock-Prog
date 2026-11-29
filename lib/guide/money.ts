@@ -48,18 +48,23 @@ function ownsOption(option: KitOption, s: PlayerSnapshot): boolean {
 const RARITIES = ["COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"];
 const lower = (tier: string) => tier.toLowerCase();
 
-/** The best qualifying rarity of a pet the player owns, or null. */
-function ownedPetTier(option: Extract<KitOption, { kind: "pet" }>, s: PlayerSnapshot): string | null {
+/** The best qualifying pet the player owns for an option: highest rarity, then highest level. */
+function ownedPet(option: Extract<KitOption, { kind: "pet" }>, s: PlayerSnapshot) {
   const tiers = option.tiers ?? GOOD_PET_TIERS;
-  const owned = s.pets.all.filter((pet) => pet.type === option.type && tiers.includes(pet.tier)).map((pet) => pet.tier);
-  return owned.sort((a, b) => RARITIES.indexOf(b) - RARITIES.indexOf(a))[0] ?? null;
+  return (
+    s.pets.all
+      .filter((pet) => pet.type === option.type && tiers.includes(pet.tier))
+      .sort((a, b) => RARITIES.indexOf(b.tier) - RARITIES.indexOf(a.tier) || b.level - a.level)[0] ?? null
+  );
 }
 
 function petNote(option: KitOption, owned: boolean, prices: PriceBook, s?: PlayerSnapshot): string | null {
   if (option.kind !== "pet") return null;
   if (owned && s) {
-    const tier = ownedPetTier(option, s);
-    return tier ? `yours is ${lower(tier)}` : null;
+    const mine = ownedPet(option, s);
+    if (!mine) return null;
+    const short = option.minLevel && mine.level < option.minLevel ? `, the guide asks for level ${option.minLevel}` : "";
+    return `yours is ${lower(mine.tier)}, level ${mine.level}${short}`;
   }
   // Which rarity the cheapest qualifying listing is.
   let best: { tier: string; price: number } | null = null;

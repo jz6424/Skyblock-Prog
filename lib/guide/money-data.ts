@@ -220,7 +220,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     kit: [
       { slot: "Drill (Breaking Power 9)", options: [item("TITANIUM_DRILL_4", "Titanium Drill DR-X655"), item("DIVAN_DRILL", "Divan's Drill")] },
       { slot: "Armor", options: MINING_ARMOR },
-      { slot: "Pet", options: [pet("GLACITE_GOLEM", "Glacite Golem", ANY_TIER), pet("SCATHA", "Scatha", ANY_TIER)], sameLevel: true },
+      { slot: "Pet", options: [pet("GLACITE_GOLEM", "Glacite Golem", ANY_TIER, 100), pet("SCATHA", "Scatha", ANY_TIER, 100)], sameLevel: true },
       { slot: "Light", options: [item("GLACITE_LANTERN", "Glacite Lantern"), item("WILL_O_WISP", "Will-o'-wisp")], sameLevel: true },
     ],
     requires: [hotmAt(7)],
@@ -248,7 +248,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     what: "Circle three Quartz veins on the Crimson Isle and sell the Quartz on the Bazaar.",
     kit: [
       { slot: "Drill", options: DRILL },
-      { slot: "Pet", options: [pet("SCATHA", "Scatha", ANY_TIER), pet("SCATHA", "Scatha")] },
+      { slot: "Pet", options: [pet("SCATHA", "Scatha", ANY_TIER, 100), pet("SCATHA", "Scatha", undefined, 100)] },
       { slot: "Boots", options: [item("MINERAL_BOOTS", "Mineral Boots")] },
       { slot: "Armor", options: MINING_ARMOR, optional: true },
     ],
@@ -304,7 +304,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     what: "Mine Opal gemstone veins in the Smoldering Tomb on the Crimson Isle.",
     kit: [
       { slot: "Drill", options: DRILL },
-      { slot: "Pet", options: [pet("SCATHA", "Scatha", ANY_TIER), pet("SCATHA", "Scatha")] },
+      { slot: "Pet", options: [pet("SCATHA", "Scatha", ANY_TIER, 100), pet("SCATHA", "Scatha", undefined, 100)] },
       { slot: "Armor", options: MINING_ARMOR, optional: true },
     ],
     requires: [skillAt("combat", 22, "Combat"), skillAt("mining", 12, "Mining")],

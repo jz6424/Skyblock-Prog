@@ -299,9 +299,10 @@ function findOwned(ladder: Ladder, rung: Rung, s: PlayerSnapshot): OwnedRung | n
       // Name the best rarity they own, e.g. "Legendary Wolf".
       const best = s.pets.all
         .filter((pet) => option.ids.includes(pet.type) && GOOD_PET_TIERS.has(pet.tier))
-        .sort((a, b) => PET_TIER_ORDER.indexOf(b.tier) - PET_TIER_ORDER.indexOf(a.tier))[0];
+        .sort((a, b) => PET_TIER_ORDER.indexOf(b.tier) - PET_TIER_ORDER.indexOf(a.tier) || b.level - a.level)[0];
       if (best) {
-        return { rung, name: `${best.tier[0]}${best.tier.slice(1).toLowerCase()} ${option.petName ?? option.name}`, place: "", items: [] };
+        const rarity = `${best.tier[0]}${best.tier.slice(1).toLowerCase()}`;
+        return { rung, name: `${rarity} ${option.petName ?? option.name}, level ${best.level}`, place: "", items: [] };
       }
       continue;
     }

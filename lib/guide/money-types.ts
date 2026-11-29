@@ -14,7 +14,7 @@ export interface Requirement {
 export type KitOption =
   | { kind: "item"; id: string; name: string }
   | { kind: "set"; prefix: string; name: string }
-  | { kind: "pet"; type: string; name: string; tiers?: readonly string[] };
+  | { kind: "pet"; type: string; name: string; tiers?: readonly string[]; minLevel?: number };
 
 /** A piece of the setup; any one of the options fills it. */
 export interface KitSlot {
@@ -42,12 +42,18 @@ export function rarityLabel(tiers: readonly string[] = ["EPIC", "LEGENDARY", "MY
   return reachesTop && contiguous ? `${titleCase(sorted[0])} or better` : sorted.map(titleCase).join(" or ");
 }
 
-/** A pet option. `species` is the plain name ("Scatha"); the rarity is added to the label. */
-export const pet = (type: string, species: string, tiers?: readonly string[]): KitOption => ({
+/**
+ * A pet option. `species` is the plain name ("Scatha"); the rarity and,
+ * when the guide asks for one, the level are added to the label.
+ */
+export const pet = (type: string, species: string, tiers?: readonly string[], minLevel?: number): KitOption => ({
   kind: "pet",
   type,
-  name: rarityLabel(tiers) === "Any rarity" ? `${species} pet, any rarity` : `${rarityLabel(tiers)} ${species} pet`,
+  name:
+    (rarityLabel(tiers) === "Any rarity" ? `${species} pet, any rarity` : `${rarityLabel(tiers)} ${species} pet`) +
+    (minLevel ? `, level ${minLevel}` : ""),
   tiers,
+  minLevel,
 });
 
 export interface MoneyMethod {
