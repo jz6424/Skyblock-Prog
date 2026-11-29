@@ -27,6 +27,9 @@ export const SOURCES = {
   armor: { label: "Armor Guide", url: "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Armor_Guide" },
   mining: { label: "Mining Guide", url: "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Mining_Guide" },
   farming: { label: "Farming Guide", url: "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Farming_Guide" },
+  fishing: { label: "Fishing Guide", url: "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Fishing_Guide" },
+  bayou: { label: "Backwater Bayou", url: "https://hypixelskyblock.minecraft.wiki/w/Backwater_Bayou" },
+  atoll: { label: "Lotus Atoll", url: "https://hypixelskyblock.minecraft.wiki/w/Lotus_Atoll" },
   mage: { label: "Right-Click Mage Guide", url: "https://hypixelskyblock.minecraft.wiki/w/Tutorial:Right-Click_Mage_Guide" },
 } as const;
 
@@ -158,6 +161,11 @@ export interface Goal {
   priority: number;
   /** True when the target is community advice, not an in-game gate. */
   ruleOfThumb?: boolean;
+  /**
+   * A side activity. It is left out of the main "do these next" list and
+   * only appears when the player filters for it.
+   */
+  side?: boolean;
   sources: SourceKey[];
 }
 
@@ -308,7 +316,32 @@ export const GOALS: readonly Goal[] = [
     sources: ["accessories"],
   },
 
+  {
+    id: "fishing-5",
+    stage: 0,
+    area: "Unlocks",
+    side: true,
+    title: "Fishing 5 for the Backwater Bayou",
+    why: "The Backwater Bayou is the first fishing island and where most early Fishing XP comes from.",
+    how: "Fish anywhere with a basic rod. At Fishing 5, take the Ship Navigator to the Bayou.",
+    measure: skill("fishing", 5),
+    priority: 30,
+    sources: ["bayou", "fishing"],
+  },
+
   // ── Early-mid game ─────────────────────────────────────────────────────
+  {
+    id: "fishing-10",
+    stage: 1,
+    area: "Unlocks",
+    side: true,
+    title: "Fishing 10 for the Lotus Atoll",
+    why: "The Lotus Atoll is the second fishing island, and its sea creatures give more Fishing XP.",
+    how: "Fish in the Backwater Bayou. At Fishing 10, take the Ship Navigator to the Atoll.",
+    measure: skill("fishing", 10),
+    priority: 20,
+    sources: ["atoll", "fishing"],
+  },
   {
     id: "combat-15",
     stage: 1,
@@ -569,7 +602,32 @@ export const GOALS: readonly Goal[] = [
     sources: ["accessories"],
   },
 
+  {
+    id: "fishing-19",
+    stage: 2,
+    area: "Skills",
+    side: true,
+    title: "Fishing 19 for lava fishing",
+    why: "Fishing 17 unlocks the Starter Lava Rod and Fishing 19 the Topaz Rod, which open lava fishing.",
+    how: "The wiki's fastest routes are filling out The Fish Family at Coral, fishing the Lotus Atoll, and the Backwater Bayou.",
+    measure: skill("fishing", 19),
+    priority: 20,
+    sources: ["fishing"],
+  },
+
   // ── Late game ──────────────────────────────────────────────────────────
+  {
+    id: "fishing-27",
+    stage: 3,
+    area: "Skills",
+    side: true,
+    title: "Fishing 27 for the Magma Rod",
+    why: "The wiki calls Fishing 27 the point where levelling speeds up: it unlocks the Magma Rod and the first lava sea creatures.",
+    how: "Lava fish for Stridersurfers in the Moonglade Marsh, which works even with a Starter Lava Rod.",
+    measure: skill("fishing", 27),
+    priority: 20,
+    sources: ["fishing"],
+  },
   {
     id: "cata-24",
     stage: 3,

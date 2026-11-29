@@ -67,7 +67,8 @@ export function buildPlan(snapshot: PlayerSnapshot, limit = 8): Plan {
     ? Math.min(1, (snapshot.skyblockLevel - stage.fromLevel) / (nextStage.fromLevel - stage.fromLevel))
     : 1;
 
-  const inReach = all.filter((g) => g.goal.stage <= stage.index);
+  // Side activities (fishing, for example) only appear when the player filters for them.
+  const inReach = all.filter((g) => g.goal.stage <= stage.index && !g.goal.side);
   const ready = inReach
     .filter((g) => g.status === "ready")
     .sort(
@@ -80,7 +81,7 @@ export function buildPlan(snapshot: PlayerSnapshot, limit = 8): Plan {
   let next = ready;
   if (next.length < 3 && nextStage) {
     const ahead = all
-      .filter((g) => g.goal.stage === nextStage.index && g.status === "ready")
+      .filter((g) => g.goal.stage === nextStage.index && g.status === "ready" && !g.goal.side)
       .sort((a, b) => b.goal.priority - a.goal.priority);
     next = [...next, ...ahead];
   }

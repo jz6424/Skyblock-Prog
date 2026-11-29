@@ -225,6 +225,26 @@ const STEPS: Record<string, string[]> = {
     "Run tier 5 bosses where a slayer has one, and tier 4 otherwise",
     "Level 9 needs 1,000,000 slayer XP per slayer",
   ],
+  "fishing-5": [
+    "Buy a fishing rod from the Fish Merchant in the Hub and fish in any water",
+    "At Fishing 5, use the Ship Navigator to reach the Backwater Bayou",
+  ],
+  "fishing-10": [
+    "Fish in the Backwater Bayou. Its sea creatures give useful items and decent XP",
+    "Fishing and Lily Pad minions add passive Fishing XP",
+    "At Fishing 10, take the Ship Navigator to the Lotus Atoll",
+  ],
+  "fishing-19": [
+    "Fill out The Fish Family at Coral. The wiki says 20 of the fish items reach Fishing 19",
+    "Fish at the Lotus Atoll, whose sea creatures give more XP than the Bayou's",
+    "Fishing 17 unlocks the Starter Lava Rod, which Odger gives for free, and Fishing 19 the Topaz Rod",
+  ],
+  "fishing-27": [
+    "Lava fish next to Sawyer in the Moonglade Marsh on Galatea for Stridersurfers",
+    "A Starter Lava Rod is enough for Stridersurfers",
+    "Flaming Worms and the Backwater Bayou pool around 48, 75, 28 are the wiki's next-best options",
+    "At Fishing 27 you unlock the Magma Rod and can fish the Crimson Isle",
+  ],
   "skill-avg-50": [
     "Level your lowest skills first",
     "Farming goes past 50 by buying level cap upgrades from Anita with Jacob's contest medals",
@@ -253,6 +273,10 @@ const SKILL_GOALS: Record<string, [SkillId, number]> = {
   "combat-25": ["combat", 25],
   "foraging-12": ["foraging", 12],
   "farming-35": ["farming", 35],
+  "fishing-5": ["fishing", 5],
+  "fishing-10": ["fishing", 10],
+  "fishing-19": ["fishing", 19],
+  "fishing-27": ["fishing", 27],
 };
 const CATA_GOALS: Record<string, number> = { "cata-9": 9, "cata-14": 14, "cata-24": 24, "cata-36": 36 };
 const HOTM_GOALS: Record<string, number> = { "hotm-4": 4, "hotm-6": 6, "hotm-7": 7, "hotm-10": 10 };

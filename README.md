@@ -43,7 +43,7 @@ takes up to a minute, and the price cache starts empty. A paid instance stays aw
 ## Pages
 
 - `/` name search
-- `/player/<name>` the plan: stage, ordered next goals, blocked goals, gear, stats (`?profile=<name>` picks a profile)
+- `/player/<name>` the plan: stage, ordered next goals, blocked goals, gear, stats (`?profile=<name>` picks a profile, `?focus=<activity>` filters the next goals)
 - `/roadmap` every goal by stage
 - `/money` money-making methods ranked by coins an hour, setup cost or payback time
 - `/about` data sources and key setup
@@ -70,6 +70,7 @@ takes up to a minute, and the price cache starts empty. A paid instance stays aw
 | `lib/guide/crafting.ts`, `lib/data/recipes.json` | Craft-or-buy comparison from NotEnoughUpdates recipes at live prices; regenerate with `node scripts/update-recipes.mjs --neu-items <clone>/items` |
 | `lib/guide/spending.ts` | Ordered spending plan: what the player's coins cover today and how long the rest takes to save for |
 | `lib/guide/npcs.ts`, `lib/data/npcs.json` | NPC islands and coordinates, name matching in text, and the mini map; regenerate with `node scripts/update-npcs.mjs --neu-items <clone>/items` |
+| `lib/guide/focus.ts` | Activity filters for the next-goals list (mining, fishing, making money and so on) |
 | `lib/guide/roadmap.ts` | The guide itself as data: stages, goals, gear, sources |
 | `lib/guide/engine.ts` | Evaluates goals against a snapshot and orders the plan |
 | `lib/demo/profile.ts` | Sample profile in the raw API shape |

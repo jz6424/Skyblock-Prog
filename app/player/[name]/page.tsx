@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Accessories } from "@/components/Accessories";
 import { Duplicates, Fights } from "@/components/Fights";
+import { FocusSelect } from "@/components/FocusSelect";
 import { GearCard } from "@/components/GearCard";
 import { GoalItem, TooltipGoal } from "@/components/GoalCard";
 import { MethodCard } from "@/components/Money";
@@ -13,6 +14,7 @@ import { ACCESSORY_DATA_DATE, buildAccessoryReport } from "@/lib/guide/accessori
 import { goalDetail } from "@/lib/guide/details";
 import { buildPlan, type EvaluatedGoal } from "@/lib/guide/engine";
 import { buildFightAdvice } from "@/lib/guide/fights";
+import { FOCUSES, focusGoals, isFocus, type FocusId } from "@/lib/guide/focus";
 import { buildGearAdvice } from "@/lib/guide/gear";
 import { buildMoneyPlan } from "@/lib/guide/money";
 import { MUSEUM_DATA_DATE, buildMuseumReport } from "@/lib/guide/museum";
@@ -177,7 +179,9 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
   const museum = s.gear && s.museumDonated ? buildMuseumReport(s.museumDonated, s.gear.items, prices) : null;
   const spending = buildSpendingPlan(s, plan.stage.index, { money, accessories, museum, gear, prices });
   const detail = (item: EvaluatedGoal) => goalDetail(item.goal, s, { accessories, fights });
-  const [first, ...rest] = plan.next;
+  const focus: FocusId = isFocus(query.focus) ? query.focus : "recommended";
+  const focusLabel = FOCUSES.find((option) => option.id === focus)!.label;
+  const [first, ...rest] = focus === "recommended" ? plan.next : focusGoals(plan, focus);
   const base = `/player/${encodeURIComponent(s.demo ? "demo" : s.player.name)}`;
 
   return (
@@ -231,15 +235,36 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
             <a href="#money">Money</a>
             <a href="#progress">Progress</a>
           </nav>
-          <h2 id="next">Do these next</h2>
-          {plan.catchUpCount > 0 && (
+          <div className="next-head">
+            <h2 id="next">{focus === "recommended" ? "Do these next" : `Next for ${focusLabel.toLowerCase()}`}</h2>
+            <FocusSelect action={`${base}#next`} focus={focus} profile={profileName} />
+          </div>
+          {focus === "recommended" && plan.catchUpCount > 0 && (
             <p className="muted">
               {plan.catchUpCount === 1 ? "One goal is" : `${plan.catchUpCount} goals are`} left over from earlier
               stages. They come first because they take little effort at your level. Open a goal to see its steps.
             </p>
           )}
-          {first ? (
+          {focus === "money" ? (
             <>
+              <p className="muted">
+                The best-paying methods you qualify for, then ones worth building toward. The full list with
+                setup costs is in the <a href="#money">Money making</a> section below.
+              </p>
+              <ul className="goals">
+                {[...money.now, ...money.buildToward].map((status) => (
+                  <MethodCard key={status.method.id} status={status} />
+                ))}
+              </ul>
+            </>
+          ) : first ? (
+            <>
+              {focus !== "recommended" && (
+                <p className="muted">
+                  Goals you can start come first, then ones waiting on something else. Goals more than one stage
+                  ahead are left out.
+                </p>
+              )}
               <TooltipGoal item={first} detail={detail(first)} />
               <ol className="goals" start={2}>
                 {rest.map((item) => (
@@ -248,10 +273,14 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
               </ol>
             </>
           ) : (
-            <p className="muted">You have finished every goal in the roadmap.</p>
+            <p className="muted">
+              {focus === "recommended"
+                ? "You have finished every goal in the roadmap."
+                : `Nothing open for ${focusLabel.toLowerCase()} at your stage. Pick another activity, or see every goal in the roadmap.`}
+            </p>
           )}
 
-          {plan.blocked.length > 0 && (
+          {focus === "recommended" && plan.blocked.length > 0 && (
             <>
               <h2 id="waiting">Waiting on something else</h2>
               <ul className="goals">

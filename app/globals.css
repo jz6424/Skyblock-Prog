@@ -237,6 +237,16 @@ ol.goals > .goal h3::after { content: counter(goal); float: right; margin-left: 
 
 .plan h3.sub { margin: 24px 0 0; }
 
+/* "What do you feel like doing" filter beside the next-goals heading */
+.next-head { display: flex; justify-content: space-between; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin: 24px 0 12px; }
+.next-head h2 { margin: 0; }
+.focus { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.focus label { color: var(--text-2); }
+.focus select, .focus button {
+  height: 36px; padding: 0 12px; font: 400 14px var(--body); color: var(--text);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-control); cursor: pointer;
+}
+
 /* NPC names: hover, focus or tap for where they stand */
 .npc { position: relative; border-bottom: 1px dashed currentColor; cursor: help; }
 .npc:focus-visible { outline-offset: 1px; }
