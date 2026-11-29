@@ -33,13 +33,37 @@ async function load(source) {
 const [resource, misc] = await Promise.all([load(option("items")), load(option("neu"))]);
 const ignored = new Set(misc.ignored_talisman ?? []);
 
+const names = Object.fromEntries(resource.items.map((item) => [item.id, item.name.replace(/§./g, "")]));
+const title = (key) =>
+  key
+    .toLowerCase()
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+/** Turn Hypixel's markup ("{npc:ROMERO|'s} quest in {zone:the_park}") into a plain sentence. */
+function plain(text) {
+  if (!text) return null;
+  if (/^(Recipe|Upgrade) unlocked from \{recipe_unlock:[^}]+\}\.$/.test(text)) {
+    return "Crafted. The in-game recipe book shows which collection or slayer level unlocks the recipe.";
+  }
+  return text
+    .replace(/%%\w+%%/g, "")
+    .replace(/\{\w+\}/g, "")
+    .replace(/§./g, "")
+    .replace(/\{item:([^}|]+)(?:\|([^}]*))?\}/g, (_, id, suffix = "") => (names[id] ?? title(id)) + suffix)
+    .replace(/\{recipe_unlock:[^}]+\}/g, "its recipe requirement")
+    .replace(/\{\w+:([^}|]+)(?:\|([^}]*))?\}/g, (_, key, suffix = "") => title(key) + suffix)
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 const items = {};
 for (const item of resource.items) {
   if (item.category !== "ACCESSORY" || ignored.has(item.id)) continue;
   // Rift-only accessories can't be put in the normal accessory bag.
   if (item.origin === "RIFT" && !item.rift_transferrable) continue;
   // Hypixel leaves `tier` out for Common items.
-  items[item.id] = [item.name.replace(/§./g, ""), item.tier ?? "COMMON"];
+  items[item.id] = [item.name.replace(/§./g, ""), item.tier ?? "COMMON", plain(item.obtainment)];
 }
 
 const upgrades = {};

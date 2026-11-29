@@ -1,5 +1,6 @@
 import data from "../data/accessories.json";
 import { placeLabel, type GearData, type OwnedItem } from "../skyblock/items";
+import { buildQuestGuides, questFor, type QuestGuide } from "./accessory-quests";
 import type { PriceBook } from "./pricing";
 
 /**
@@ -17,7 +18,7 @@ const RARITIES: readonly Rarity[] = ["COMMON", "UNCOMMON", "RARE", "EPIC", "LEGE
 /** Accessory Power granted per accessory, by rarity. */
 const POWER: Record<Rarity, number> = { COMMON: 3, UNCOMMON: 5, RARE: 8, EPIC: 12, LEGENDARY: 16, MYTHIC: 22 };
 
-const ITEMS = data.items as unknown as Record<string, [name: string, tier: Rarity]>;
+const ITEMS = data.items as unknown as Record<string, [name: string, tier: Rarity, obtain: string | null]>;
 const UPGRADES = data.upgrades as Record<string, string[]>;
 
 /** Ids that some other accessory upgrades into. */
@@ -32,11 +33,16 @@ export interface AccessoryRef {
   power: number;
   /** Lowest live price in coins; null when unknown or not for sale. */
   price: number | null;
+  /** How the game says it is obtained. */
+  obtain: string | null;
+  /** Name of the quest guide it belongs to, if any. */
+  quest: string | null;
 }
 
 /** One purchase and the Accessory Power it adds. */
 export interface PowerBuy {
   id: string;
+  obtain: string | null;
   name: string;
   rarity: Rarity;
   gain: number;
@@ -81,6 +87,8 @@ export interface AccessoryReport {
   powerAvailable: number;
   /** Every priced purchase, cheapest coins per power first. Empty without prices. */
   bestValue: PowerBuy[];
+  /** Quest and trial accessories, with the player's current step. */
+  quests: QuestGuide[];
 }
 
 const bump = (rarity: Rarity, recombobulated: boolean): Rarity =>
@@ -90,7 +98,15 @@ function makeRef(prices: PriceBook | null) {
   return (id: string, recombobulated = false): AccessoryRef => {
     const [name, tier] = ITEMS[id];
     const rarity = bump(tier, recombobulated);
-    return { id, name, rarity, power: POWER[rarity], price: prices?.price(id) ?? null };
+    return {
+      id,
+      name,
+      rarity,
+      power: POWER[rarity],
+      price: prices?.price(id) ?? null,
+      obtain: ITEMS[id][2] ?? null,
+      quest: questFor(id),
+    };
   };
 }
 
@@ -155,6 +171,8 @@ export function buildAccessoryReport(
         rarity: "COMMON",
         power: 0,
         price: null,
+        obtain: null,
+        quest: null,
         recombobulated: accessory.recombobulated,
         upgrades: [],
         powerGain: 0,
@@ -185,7 +203,16 @@ export function buildAccessoryReport(
   const bestValue: PowerBuy[] = [];
   const offer = (target: AccessoryRef, gain: number, from: string | null) => {
     if (target.price === null || gain <= 0) return null;
-    return { id: target.id, name: target.name, rarity: target.rarity, gain, price: target.price, coinsPerPower: target.price / gain, from };
+    return {
+      id: target.id,
+      name: target.name,
+      rarity: target.rarity,
+      gain,
+      price: target.price,
+      coinsPerPower: target.price / gain,
+      from,
+      obtain: target.obtain,
+    };
   };
   const cheapest = (offers: (PowerBuy | null)[]) =>
     offers.filter((entry): entry is PowerBuy => entry !== null).sort((a, b) => a.coinsPerPower - b.coinsPerPower)[0];
@@ -199,7 +226,11 @@ export function buildAccessoryReport(
   }
   bestValue.sort((a, b) => a.coinsPerPower - b.coinsPerPower || a.name.localeCompare(b.name));
 
+  const everywhere = new Map<string, string>(accessories.owned.map((accessory) => [accessory.id, accessory.name]));
+  for (const item of storage) if (ITEMS[item.id] && !everywhere.has(item.id)) everywhere.set(item.id, item.name);
+
   return {
+    quests: buildQuestGuides(everywhere),
     bestValue,
     owned: owned.sort((a, b) => Number(b.upgrades.length > 0) - Number(a.upgrades.length > 0) || byRarityThenName(a, b)),
     missing: missing.sort(byRarityThenName),

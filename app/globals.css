@@ -324,6 +324,12 @@ ol.goals > .goal h3::after { content: counter(goal); float: right; margin-left: 
 .acc-step.rarity-epic { --tip-tone: #d98bf2; }
 .acc-step.rarity-legendary { --tip-tone: #ffc24a; }
 .acc-step.rarity-mythic { --tip-tone: #ff8fd8; }
+.acc-tip-how { max-width: 56ch; font-size: 14px; line-height: 20px; margin-bottom: 4px; }
+.quests { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 12px; align-items: start; }
+.quests > li { padding: 16px 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); display: grid; gap: 4px; }
+.quests > li.is-done { background: transparent; border-style: dashed; border-color: var(--line-strong); }
+.quest-title { font-weight: 500; }
+.quest-tips { margin: 8px 0 0; padding-left: 24px; display: grid; gap: 4px; }
 .acc-tip-gain { margin-top: 4px; color: #9fe8a4; font-size: 14px; line-height: 20px; }
 .acc-rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 4px 24px; font-size: 15px; }
 .acc-rows li::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 8px; background: var(--tone); border-radius: 2px; }
@@ -373,7 +379,7 @@ code { padding: 0 4px; font-size: 14px; background: var(--sunken); border-radius
 }
 @media (max-width: 720px) {
   main, .site-header, .site-footer { width: calc(100% - 32px); }
-  .goals, .gear-cards, .acc-rows { grid-template-columns: 1fr; }
+  .goals, .gear-cards, .acc-rows, .quests { grid-template-columns: 1fr; }
   .track-bar { gap: 2px; }
   .track-seg { padding: 8px; min-width: 0; }
   .track-name { font-size: 12px; white-space: normal; }

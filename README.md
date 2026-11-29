@@ -50,6 +50,7 @@ few days; apply for a personal key for anything long-running. The key is only us
 | `lib/guide/money.ts`, `money-data.ts` | Money-making methods with reported rates, setup costs and build-up steps, and their ranking |
 | `lib/hypixel/prices.ts`, `lib/guide/pricing.ts` | Live prices: Bazaar plus lowest Buy It Now per item from a full Auction House scan, cached 30 minutes |
 | `lib/guide/museum.ts`, `lib/data/museum.json` | Museum entries not yet donated, free donations, and XP per coin; regenerate data with `node scripts/update-museum.mjs` |
+| `lib/guide/accessory-quests.ts` | Quest and trial accessories (Ring of Love, Campfire badges): steps and tips from the wiki, with the player's current step |
 | `lib/guide/roadmap.ts` | The guide itself as data: stages, goals, gear, sources |
 | `lib/guide/engine.ts` | Evaluates goals against a snapshot and orders the plan |
 | `lib/demo/profile.ts` | Sample profile in the raw API shape |

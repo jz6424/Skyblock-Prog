@@ -274,7 +274,7 @@ function pricedList(report: AccessoryReport, needed: number): DetailItem[] {
     if (total >= needed || picked.length >= 30) break;
     picked.push({
       name: buy.name,
-      meta: `+${buy.gain} power for ${formatCoins(buy.price)}, ${formatCoins(buy.coinsPerPower)} per power${buy.from ? `, upgrade from ${buy.from}` : ""}`,
+      meta: `+${buy.gain} power for ${formatCoins(buy.price)}, ${formatCoins(buy.coinsPerPower)} per power${buy.from ? `, upgrade from ${buy.from}` : ""}${buy.obtain ? `. ${buy.obtain}` : ""}`,
       rarity: buy.rarity,
     });
     total += buy.gain;
@@ -289,7 +289,13 @@ function shoppingList(report: AccessoryReport, needed: number): DetailItem[] {
     candidates.push({ name: entry.name, meta: `in your ${entry.where}, move it to your bag`, rarity: entry.rarity, gain: entry.power, order: -1 });
   }
   for (const entry of report.missing) {
-    candidates.push({ name: entry.name, meta: `+${entry.power} power`, rarity: entry.rarity, gain: entry.power, order: RARITY_ORDER.indexOf(entry.rarity) });
+    candidates.push({
+      name: entry.name,
+      meta: `+${entry.power} power${entry.obtain ? `. ${entry.obtain}` : ""}`,
+      rarity: entry.rarity,
+      gain: entry.power,
+      order: RARITY_ORDER.indexOf(entry.rarity),
+    });
   }
   for (const entry of report.owned) {
     const next = entry.upgrades[0];

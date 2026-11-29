@@ -4,12 +4,33 @@ import { formatCoins } from "@/lib/guide/pricing";
 const rarityName = (rarity: string) => rarity[0] + rarity.slice(1).toLowerCase();
 
 /** The upgrade path shown when a chip is hovered, focused or tapped. */
-function UpgradeTip({ id, from, upgrades, gain }: { id: string; from: string; upgrades: AccessoryRef[]; gain?: number }) {
+function UpgradeTip({
+  id,
+  entry,
+  upgrades,
+  gain,
+  owned,
+}: {
+  id: string;
+  entry: AccessoryRef;
+  upgrades: AccessoryRef[];
+  gain?: number;
+  owned: boolean;
+}) {
   const shown = upgrades.length > 4 ? upgrades.slice(0, 3) : upgrades;
   const best = upgrades[upgrades.length - 1];
+  // For an owned accessory the useful line is how to get its next version.
+  const target = owned ? upgrades[0] : entry;
   return (
     <span className="acc-tip" role="tooltip" id={id}>
-      <span className="acc-tip-title">{from} upgrades to</span>
+      {target?.obtain && (
+        <>
+          <span className="acc-tip-title">How to get {target.name}</span>
+          <span className="acc-tip-how">{target.obtain}</span>
+        </>
+      )}
+      {target?.quest && <span className="acc-tip-gain">Steps are in the quest guides above</span>}
+      {upgrades.length > 0 && <span className="acc-tip-title">{entry.name} upgrades to</span>}
       {shown.map((step) => (
         <span key={step.id} className={`acc-step rarity-${step.rarity.toLowerCase()}`}>
           {step.name}{" "}
@@ -47,7 +68,8 @@ function Chip({ entry, prefix, gain, recombobulated }: {
   gain?: number;
   recombobulated?: boolean;
 }) {
-  const hasTip = entry.upgrades.length > 0;
+  const owned = prefix === "own";
+  const hasTip = entry.upgrades.length > 0 || (!owned && entry.obtain !== null);
   const tipId = `${prefix}-${entry.id}`;
   return (
     <li
@@ -63,8 +85,8 @@ function Chip({ entry, prefix, gain, recombobulated }: {
       )}
       {hasTip && (
         <>
-          <UpIcon />
-          <UpgradeTip id={tipId} from={entry.name} upgrades={entry.upgrades} gain={gain} />
+          {entry.upgrades.length > 0 && <UpIcon />}
+          <UpgradeTip id={tipId} entry={entry} upgrades={entry.upgrades} gain={gain} owned={owned} />
         </>
       )}
     </li>
@@ -82,8 +104,46 @@ export function Accessories({ report, dataDate }: { report: AccessoryReport; dat
         in total.
       </p>
       <p className="muted">
-        Accessories marked <UpIcon /> have a better version. Hover, focus or tap one to see its upgrades.
+        Accessories marked <UpIcon /> have a better version. Hover, focus or tap an accessory to see how to get
+        it and what it upgrades to.
       </p>
+
+      <h3>Quest and trial accessories</h3>
+      <ul className="quests">
+        {report.quests.map((quest) => (
+          <li key={quest.id} className={quest.done ? "is-done" : undefined}>
+            <p className="quest-title">{quest.title}</p>
+            <p className="muted">{quest.progress}</p>
+            {!quest.done && (
+              <details className="steps">
+                <summary>
+                  <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  What to do next
+                </summary>
+                <ol>
+                  {quest.next.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ol>
+                <p className="steps-list-title">Tips</p>
+                <ul className="quest-tips">
+                  {quest.tips.map((tip) => (
+                    <li key={tip}>{tip}</li>
+                  ))}
+                </ul>
+                <p className="steps-note">
+                  From{" "}
+                  <a href={quest.source.url} target="_blank" rel="noreferrer">
+                    {quest.source.label}
+                  </a>
+                </p>
+              </details>
+            )}
+          </li>
+        ))}
+      </ul>
 
       <h3>Best power per coin</h3>
       {report.bestValue.length > 0 ? (
@@ -104,6 +164,7 @@ export function Accessories({ report, dataDate }: { report: AccessoryReport; dat
                     <span className="dot" />
                     {buy.name}
                     {buy.from && <span className="goal-foot">upgrade from {buy.from}</span>}
+                    {buy.obtain && <span className="goal-foot">{buy.obtain}</span>}
                   </th>
                   <td>+{buy.gain}</td>
                   <td>{formatCoins(buy.price)}</td>
@@ -187,7 +248,7 @@ export function Accessories({ report, dataDate }: { report: AccessoryReport; dat
       )}
       <p className="goal-foot">
         Missing accessories show the first version of each line, cheapest rarity first. Only the accessory bag
-        gives power; your inventory, ender chest and backpacks are checked for strays and duplicates. R marks a recombobulated accessory. Accessory list from Hypixel&apos;s item data and upgrade
+        gives power; your inventory, ender chest and backpacks are checked for strays and duplicates. R marks a recombobulated accessory. Accessory list and how-to-obtain lines from Hypixel&apos;s item data, and upgrade
         paths from the NotEnoughUpdates data repo, as of {dataDate}.
       </p>
     </div>
