@@ -22,6 +22,8 @@ describe("money data", () => {
       expect(method.buildUp.length, method.id).toBeGreaterThan(2);
       expect(method.sources.length, method.id).toBeGreaterThan(0);
       for (const source of method.sources) expect(source.url).toMatch(/^https:\/\//);
+      // YouTube ids are 11 characters from a fixed alphabet.
+      expect(method.video?.id, method.id).toMatch(/^[\w-]{11}$/);
     }
   });
 });

@@ -27,7 +27,8 @@ export default async function MoneyPage(props: PageProps<"/money">) {
         It is our own estimate unless marked &quot;reported&quot;. The plain-gear column prices the same gear
         list bare, at today&apos;s lowest Buy It Now and Bazaar prices. Look up a player to see the setup cost
         estimated for what they already own.
-        {!prices && " Live prices are still loading, so reload in a minute."}
+        {!prices && " Live prices are still loading, so reload in a minute."} Hover, focus or tap a video
+        link to watch a guide for the method. We found the videos by search and have not watched them.
       </p>
       <nav className="sections money-sort" aria-label="Rank by">
         <a href="/money?sort=rate" aria-current={sort === "rate" ? "true" : undefined}>

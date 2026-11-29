@@ -57,11 +57,25 @@ const DRILL = [
 const MINING_ARMOR = [armor("DIVAN", "Armor of Divan"), armor("SORROW", "Sorrow armor")];
 const WITHER_ARMOR = [armor("POWER_WITHER", "Necron's armor"), armor("WISE_WITHER", "Storm's armor"), armor("TANK_WITHER", "Goldor's armor")];
 
+// YouTube guides, found by search in November 2026. Titles are as listed; the videos were not watched.
+const V_KUUDRA = { id: "J_KzCK1oxLs", title: "The ULTIMATE Kuudra Guide (April 2026)" };
+const V_BLAZE = { id: "8gasC85twNs", title: "The Only Blaze Slayer Guide You'll Ever Need" };
+const V_GHOSTS = { id: "xGwbk0Tzd2w", title: "The Ultimate Ghost Grinding Guide 2025" };
+const V_GLACITE = { id: "cBT3CjArUwc", title: "How Much Can You Make From Mining In The Glacite Tunnels In 2026?" };
+const V_MINING = { id: "VYeKp8xgMzI", title: "I Tested the BEST Mining Money Making Methods (July 2026)" };
+const V_M7 = { id: "QV169wTatOE", title: "How much money does M7 actually make?" };
+const V_PESTS = { id: "wJSRLDrsS1k", title: "The Complete Pest Farming Guide (November 2026)" };
+const V_FARMING = { id: "nw7nzNBxot4", title: "The COMPLETE Farming Progression Guide 2026" };
+const V_BAZAAR = { id: "OvfMAdZPoeA", title: "How to Do Bazaar Flips in Hypixel SkyBlock 2026" };
+const V_PASSIVE = { id: "eAKrZBrmYF8", title: "8 Best Passive Money Making Methods (2026 Guide)" };
+const V_STAGES = { id: "0NfOwML6Nf4", title: "Best Money Making Methods For Every Stage (November 2026)" };
+
 const PRE_PATCH = "Figures predate the 0.27.3 update of 17 November 2026.";
 
 export const MONEY_METHODS: readonly MoneyMethod[] = [
   {
     id: "kuudra-infernal",
+    video: V_KUUDRA,
     name: "Infernal Kuudra runs",
     stage: 4,
     kind: "active",
@@ -91,6 +105,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "kuudra-fiery",
+    video: V_KUUDRA,
     name: "Fiery Kuudra runs",
     stage: 3,
     kind: "active",
@@ -117,6 +132,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "blaze-slayer",
+    video: V_BLAZE,
     name: "Inferno Demonlord tier 4",
     stage: 3,
     kind: "active",
@@ -143,6 +159,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "ghosts",
+    video: V_GHOSTS,
     name: "Ghost grinding in The Mist",
     stage: 3,
     kind: "active",
@@ -169,6 +186,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "mineshafts",
+    video: V_GLACITE,
     name: "Glacite Mineshafts",
     stage: 3,
     kind: "active",
@@ -196,6 +214,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "quartz-mining",
+    video: V_MINING,
     name: "Quartz mining on the Crimson Isle",
     stage: 3,
     kind: "active",
@@ -222,6 +241,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "diana",
+    video: V_STAGES,
     name: "Mythological Ritual (Diana event)",
     eventOnly: true,
     stage: 2,
@@ -248,6 +268,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "opal-mining",
+    video: V_MINING,
     name: "Opal mining in the Smoldering Tomb",
     stage: 3,
     kind: "active",
@@ -272,6 +293,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "master-mode",
+    video: V_M7,
     name: "Master Mode 6 and 7 runs",
     stage: 4,
     kind: "active",
@@ -297,6 +319,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "pest-farming",
+    video: V_PESTS,
     name: "Pest farming in the Garden",
     stage: 2,
     kind: "active",
@@ -323,6 +346,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "gemstone-mining",
+    video: V_MINING,
     name: "Gemstone mining in the Crystal Hollows",
     stage: 2,
     kind: "active",
@@ -348,6 +372,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "crop-farming",
+    video: V_FARMING,
     name: "Crop farming in the Garden",
     stage: 1,
     kind: "active",
@@ -369,6 +394,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "hunting",
+    video: V_STAGES,
     name: "Hunting shards on Galatea",
     stage: 1,
     kind: "active",
@@ -389,6 +415,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "visitors",
+    video: V_FARMING,
     name: "Garden visitors",
     stage: 0,
     kind: "active",
@@ -408,6 +435,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "bazaar-flipping",
+    video: V_BAZAAR,
     name: "Bazaar flipping",
     stage: 0,
     kind: "flipping",
@@ -429,6 +457,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "zealots",
+    video: V_STAGES,
     name: "Zealots in The End",
     stage: 0,
     kind: "active",
@@ -453,6 +482,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "mithril",
+    video: V_MINING,
     name: "Mithril mining",
     stage: 0,
     kind: "active",
@@ -472,6 +502,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "foraging",
+    video: V_STAGES,
     name: "Foraging in The Park",
     stage: 0,
     kind: "active",
@@ -491,6 +522,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "minions",
+    video: V_PASSIVE,
     name: "Minions",
     stage: 1,
     kind: "passive",
@@ -512,6 +544,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   },
   {
     id: "forge",
+    video: V_PASSIVE,
     name: "Forge crafts",
     stage: 1,
     kind: "passive",

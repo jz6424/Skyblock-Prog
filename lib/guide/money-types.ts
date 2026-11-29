@@ -40,6 +40,8 @@ export interface MoneyMethod {
   setupEstimated: boolean;
   confidence: Confidence;
   what: string;
+  /** A YouTube guide for the method, shown on hover. Found by search and not watched by us. */
+  video?: { id: string; title: string };
   /** Only available during an event or a mayor's term, so it can't be relied on for income. */
   eventOnly?: boolean;
   /** The gear the method needs, checked against what the player owns and priced live. */

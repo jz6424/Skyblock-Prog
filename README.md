@@ -75,6 +75,8 @@ target), an optional `blockedBy` prerequisite, a priority and its sources.
   come from wiki page summaries. Crystal Hollows at HotM 4 was checked against the wiki page itself.
 - Prices are the lowest Buy It Now listing for the base item (or the Bazaar instant-buy price). A single odd
   listing can skew one, and reforges, stars and enchantments are not counted.
+- The money-method videos were found by search. Nobody watched them, and the sandbox this was built in
+  cannot reach YouTube, so playback is untested.
 - Money-making rates are reported figures read from search summaries of trackers and forum threads, not
   measured. No video could be opened. Most setup costs are our own estimates and are marked "est."
 - Stage boundaries and Accessory Power targets are rules of thumb and are labelled that way in

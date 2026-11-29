@@ -10,6 +10,7 @@ import {
 } from "@/lib/guide/money";
 import { formatCoins, type PriceBook } from "@/lib/guide/pricing";
 import { STAGES } from "@/lib/guide/roadmap";
+import { VideoHover } from "./VideoHover";
 
 const KIND = { active: "Active", passive: "Passive", flipping: "Trading" } as const;
 const CONFIDENCE = {
@@ -134,6 +135,7 @@ export function MethodCard({ status }: { status: MethodStatus }) {
         {method.what}
         {method.eventOnly && " Only available during the event."}
       </p>
+      {method.video && <VideoHover id={method.video.id} title={method.video.title} />}
       <MethodDetail method={method} status={status} />
     </li>
   );
@@ -183,6 +185,11 @@ export function MoneyTable({
                 {method.confidence === "low" && ", low confidence"}
               </span>
               <span className="money-what">{method.what}</span>
+              {method.video && (
+                <span className="money-video">
+                  <VideoHover id={method.video.id} title={method.video.title} />
+                </span>
+              )}
               <MethodDetail method={method} kit={kit} />
             </th>
             <td>{formatRange(method.rate)}</td>

@@ -236,6 +236,25 @@ ol.goals > .goal h3::after { content: counter(goal); float: right; margin-left: 
 .tooltip .steps-list .dot { background: var(--tone); }
 
 .plan h3.sub { margin: 24px 0 0; }
+
+/* Hover video */
+.video { position: relative; display: inline-block; }
+.video-link {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; margin-left: -8px; max-width: 100%;
+  font: 500 14px/20px var(--body); color: var(--accent-ink); text-align: left; cursor: pointer;
+  background: none; border: 0; border-radius: var(--r-chip); transition: background-color 120ms var(--ease);
+}
+.video-link:hover, .video-link[aria-expanded="true"] { background: var(--sunken); }
+.video-link svg { flex: none; }
+.video-pop {
+  position: absolute; left: 0; top: 100%; z-index: 4; width: min(480px, calc(100vw - 48px));
+  margin-top: 4px; padding: 8px; display: grid; gap: 8px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-card);
+  box-shadow: 0 8px 24px rgb(27 28 30 / 0.16);
+}
+.video-pop iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--r-chip); background: #000; }
+.video-pop a { font-size: 13px; line-height: 20px; }
+.money-video { display: block; padding-left: 44px; margin-top: 4px; font-weight: 400; }
 .spend { counter-reset: spend; }
 ol.goals.spend > .goal { counter-increment: spend; }
 ol.goals.spend > .goal h3::after { content: counter(spend); float: right; margin-left: 12px; color: var(--text-3); font-weight: 400; }
@@ -404,7 +423,7 @@ code { padding: 0 4px; font-size: 14px; background: var(--sunken); border-radius
   .money td:nth-child(4)::before { content: "Plain gear, live: "; color: var(--text-3); font-weight: 400; }
   .money td:nth-child(5)::before { content: "Pays for itself in: "; color: var(--text-3); font-weight: 400; }
   .money td br { display: none; }
-  .money .goal-foot, .money-what, .money .steps { padding-left: 0; }
+  .money .goal-foot, .money-what, .money .steps, .money-video { padding-left: 0; }
   .fights td:nth-child(3)::before { content: "Next up: "; color: var(--text-3); }
   .gear > div { grid-template-columns: 1fr; gap: 0; }
   .stage-list li { grid-template-columns: 1fr 72px; }
