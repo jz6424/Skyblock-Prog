@@ -164,7 +164,8 @@ describe("gear advice", () => {
     expect(bySlot.mining.have?.name).toBe("Mithril Drill SX-R226");
     expect(bySlot.mining.polish).toEqual([]);
     expect(bySlot.mining.next?.blockedBy).toBe("Needs Heart of the Mountain tier 5");
-    expect(bySlot.pet.have?.name).toBe("Tiger");
+    expect(bySlot.pet.have?.name).toBe("Epic Tiger");
+    expect(bySlot.pet.next?.picks).toEqual(["Epic or Legendary Ender Dragon", "Legendary Golden Dragon"]);
   });
 
   it("suggests cheap fixes for owned gear", () => {

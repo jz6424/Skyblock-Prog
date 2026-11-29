@@ -29,7 +29,26 @@ export interface KitSlot {
 
 export const item = (id: string, name: string): KitOption => ({ kind: "item", id, name });
 export const armor = (prefix: string, name: string): KitOption => ({ kind: "set", prefix, name });
-export const pet = (type: string, name: string, tiers?: readonly string[]): KitOption => ({ kind: "pet", type, name, tiers });
+const RARITY_ORDER = ["COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"];
+const titleCase = (word: string) => word[0] + word.slice(1).toLowerCase();
+
+/** "Epic or better", "Legendary", "Any rarity": how to say which pet rarities qualify. */
+export function rarityLabel(tiers: readonly string[] = ["EPIC", "LEGENDARY", "MYTHIC"]): string {
+  const sorted = [...tiers].sort((a, b) => RARITY_ORDER.indexOf(a) - RARITY_ORDER.indexOf(b));
+  if (sorted.length >= RARITY_ORDER.length) return "Any rarity";
+  if (sorted.length === 1) return titleCase(sorted[0]);
+  const reachesTop = sorted[sorted.length - 1] === "MYTHIC";
+  const contiguous = sorted.every((tier, index) => RARITY_ORDER.indexOf(tier) === RARITY_ORDER.indexOf(sorted[0]) + index);
+  return reachesTop && contiguous ? `${titleCase(sorted[0])} or better` : sorted.map(titleCase).join(" or ");
+}
+
+/** A pet option. `species` is the plain name ("Scatha"); the rarity is added to the label. */
+export const pet = (type: string, species: string, tiers?: readonly string[]): KitOption => ({
+  kind: "pet",
+  type,
+  name: rarityLabel(tiers) === "Any rarity" ? `${species} pet, any rarity` : `${rarityLabel(tiers)} ${species} pet`,
+  tiers,
+});
 
 export interface MoneyMethod {
   id: string;

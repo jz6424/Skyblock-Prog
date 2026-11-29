@@ -4,6 +4,7 @@ import { buildAccessoryReport } from "../lib/guide/accessories";
 import { goalDetail } from "../lib/guide/details";
 import { MONEY_METHODS, buildMoneyPlan, kitCost, methodStatus } from "../lib/guide/money";
 import { buildMuseumReport } from "../lib/guide/museum";
+import { pet, rarityLabel } from "../lib/guide/money-types";
 import { priceBook } from "../lib/guide/pricing";
 import { GOALS } from "../lib/guide/roadmap";
 import type { OwnedItem } from "../lib/skyblock/items";
@@ -111,6 +112,36 @@ describe("setup kits", () => {
     s.gear!.items.push(held("DIVAN_DRILL"));
     s.pets.all.push({ type: "SCATHA", tier: "EPIC" });
     expect(buildMoneyPlan(s, prices).now.map((x) => x.method.id)).toContain("quartz-mining");
+  });
+});
+
+describe("pet rarity", () => {
+  it("labels which rarities qualify", () => {
+    expect(rarityLabel()).toBe("Epic or better");
+    expect(rarityLabel(["LEGENDARY"])).toBe("Legendary");
+    expect(rarityLabel(["LEGENDARY", "MYTHIC"])).toBe("Legendary or better");
+    expect(rarityLabel(["EPIC", "LEGENDARY"])).toBe("Epic or Legendary");
+    expect(rarityLabel(["COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"])).toBe("Any rarity");
+    expect(pet("SCATHA", "Scatha").name).toBe("Epic or better Scatha pet");
+    expect(pet("GOLDEN_DRAGON", "Golden Dragon", ["LEGENDARY"]).name).toBe("Legendary Golden Dragon pet");
+    expect(pet("SLUG", "Slug", ["COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"]).name).toBe("Slug pet, any rarity");
+  });
+
+  it("says which rarity is owned or cheapest in a setup", () => {
+    const prices = book({ "PET:SCATHA:RARE": 50e6, "PET:SCATHA:EPIC": 140e6, MINERAL_BOOTS: 5e6, TITANIUM_DRILL_1: 40e6 });
+    const rows = (s?: ReturnType<typeof demo>) =>
+      kitCost(method("quartz-mining"), prices, s)!.lines.find((line) => line.slot === "Pet")!.rows;
+    // Nothing owned: the any-rarity option's cheapest listing is Rare, the Epic-or-better one's is Epic.
+    expect(rows().map((row) => [row.name, row.note])).toEqual([
+      ["Scatha pet, any rarity", "cheapest listing is rare"],
+      ["Epic or better Scatha pet", "cheapest listing is epic"],
+    ]);
+    const s = demo();
+    s.pets.all.push({ type: "SCATHA", tier: "LEGENDARY" });
+    expect(rows(s).map((row) => [row.status, row.note])).toEqual([
+      ["owned", "yours is legendary"],
+      ["owned", "yours is legendary"],
+    ]);
   });
 });
 

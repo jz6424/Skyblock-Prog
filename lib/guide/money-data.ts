@@ -104,7 +104,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
       { slot: "Damage armor", options: [armor("TERROR", "Terror armor"), armor("FIERY_TERROR", "Fiery Terror armor"), armor("INFERNAL_TERROR", "Infernal Terror armor")] },
       { slot: "Movement", options: [item("ASPECT_OF_THE_VOID", "Aspect of the Void")] },
       { slot: "Lava rod", options: LAVA_ROD },
-      { slot: "Pet", options: [pet("GOLDEN_DRAGON", "Golden Dragon pet", ["LEGENDARY"])] },
+      { slot: "Pet", options: [pet("GOLDEN_DRAGON", "Golden Dragon", ["LEGENDARY"])] },
       { slot: "Healing", options: [item("WAND_OF_ATONEMENT", "Wand of Atonement")], optional: true },
       { slot: "Damage soak", options: [item("WITHER_CLOAK", "Wither Cloak Sword")], optional: true },
       { slot: "Power orb", options: [item("OVERFLUX_POWER_ORB", "Overflux Power Orb"), item("PLASMAFLUX_POWER_ORB", "Plasmaflux Power Orb")], optional: true },
@@ -192,7 +192,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     kit: [
       { slot: "Weapon", options: [item("SOUL_WHIP", "Soul Whip"), item("GIANTS_SWORD", "Giant's Sword"), item("DARK_CLAYMORE", "Dark Claymore")] },
       { slot: "Armor", options: [armor("SHADOW_ASSASSIN", "Shadow Assassin armor"), armor("SORROW", "Sorrow armor"), armor("CRIMSON", "Crimson armor"), armor("POWER_WITHER", "Necron's armor")] },
-      { slot: "Pet", options: [pet("MITHRIL_GOLEM", "Legendary Mithril Golem pet", ["LEGENDARY"]), pet("GOLDEN_DRAGON", "Golden Dragon pet", ["LEGENDARY"])] },
+      { slot: "Pet", options: [pet("MITHRIL_GOLEM", "Mithril Golem", ["LEGENDARY"]), pet("GOLDEN_DRAGON", "Golden Dragon", ["LEGENDARY"])] },
       { slot: "Helmet", options: [item("WARDEN_HELMET", "Warden Helmet")], optional: true },
     ],
     requires: [skillAt("mining", 12, "Mining")],
@@ -220,7 +220,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     kit: [
       { slot: "Drill (Breaking Power 9)", options: [item("TITANIUM_DRILL_4", "Titanium Drill DR-X655"), item("DIVAN_DRILL", "Divan's Drill")] },
       { slot: "Armor", options: MINING_ARMOR },
-      { slot: "Pet", options: [pet("GLACITE_GOLEM", "Glacite Golem pet", ANY_TIER), pet("SCATHA", "Scatha pet", ANY_TIER)], sameLevel: true },
+      { slot: "Pet", options: [pet("GLACITE_GOLEM", "Glacite Golem", ANY_TIER), pet("SCATHA", "Scatha", ANY_TIER)], sameLevel: true },
       { slot: "Light", options: [item("GLACITE_LANTERN", "Glacite Lantern"), item("WILL_O_WISP", "Will-o'-wisp")], sameLevel: true },
     ],
     requires: [hotmAt(7)],
@@ -248,7 +248,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     what: "Circle three Quartz veins on the Crimson Isle and sell the Quartz on the Bazaar.",
     kit: [
       { slot: "Drill", options: DRILL },
-      { slot: "Pet", options: [pet("SCATHA", "Scatha pet", ANY_TIER), pet("SCATHA", "Epic or better Scatha pet")] },
+      { slot: "Pet", options: [pet("SCATHA", "Scatha", ANY_TIER), pet("SCATHA", "Scatha")] },
       { slot: "Boots", options: [item("MINERAL_BOOTS", "Mineral Boots")] },
       { slot: "Armor", options: MINING_ARMOR, optional: true },
     ],
@@ -277,7 +277,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     what: "Dig up burrows with an Ancestral Spade while Diana is mayor and sell the drops.",
     kit: [
       { slot: "Spade", options: [item("ANCESTRAL_SPADE", "Ancestral Spade")] },
-      { slot: "Pet", options: [pet("GRIFFIN", "Griffin pet", ANY_TIER), pet("GRIFFIN", "Legendary Griffin pet", ["LEGENDARY"])] },
+      { slot: "Pet", options: [pet("GRIFFIN", "Griffin", ANY_TIER), pet("GRIFFIN", "Griffin", ["LEGENDARY"])] },
       { slot: "Weapon", options: [item("DAEDALUS_AXE", "Daedalus Blade")], optional: true },
     ],
     requires: [skillAt("combat", 15, "Combat")],
@@ -304,7 +304,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     what: "Mine Opal gemstone veins in the Smoldering Tomb on the Crimson Isle.",
     kit: [
       { slot: "Drill", options: DRILL },
-      { slot: "Pet", options: [pet("SCATHA", "Scatha pet", ANY_TIER), pet("SCATHA", "Epic or better Scatha pet")] },
+      { slot: "Pet", options: [pet("SCATHA", "Scatha", ANY_TIER), pet("SCATHA", "Scatha")] },
       { slot: "Armor", options: MINING_ARMOR, optional: true },
     ],
     requires: [skillAt("combat", 22, "Combat"), skillAt("mining", 12, "Mining")],
@@ -331,7 +331,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     kit: [
       { slot: "Armor", options: WITHER_ARMOR, sameLevel: true },
       { slot: "Weapon", options: [item("HYPERION", "Hyperion"), item("TERMINATOR", "Terminator"), item("DARK_CLAYMORE", "Dark Claymore")], sameLevel: true },
-      { slot: "Pet", options: [pet("GOLDEN_DRAGON", "Golden Dragon pet", ["LEGENDARY"])], optional: true },
+      { slot: "Pet", options: [pet("GOLDEN_DRAGON", "Golden Dragon", ["LEGENDARY"])], optional: true },
     ],
     requires: [floorCleared(7), cataAt(34)],
     buildUp: [
@@ -357,9 +357,9 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     what: "Farm crops to spawn Pests, kill them, and sell the crops and pest drops.",
     kit: [
       { slot: "Armor", options: FARM_ARMOR },
-      { slot: "Farming pet", options: [pet("MOOSHROOM_COW", "Mooshroom Cow pet"), pet("ELEPHANT", "Elephant pet"), pet("ROSE_DRAGON", "Rose Dragon pet", ["LEGENDARY", "MYTHIC"])] },
-      { slot: "Pest spawning pet", options: [pet("SLUG", "Slug pet", ANY_TIER), pet("MOSQUITO", "Mosquito pet")] },
-      { slot: "Pest killing pet", options: [pet("HEDGEHOG", "Hedgehog pet", ANY_TIER)] },
+      { slot: "Farming pet", options: [pet("MOOSHROOM_COW", "Mooshroom Cow"), pet("ELEPHANT", "Elephant"), pet("ROSE_DRAGON", "Rose Dragon", ["LEGENDARY", "MYTHIC"])] },
+      { slot: "Pest spawning pet", options: [pet("SLUG", "Slug", ANY_TIER), pet("MOSQUITO", "Mosquito")] },
+      { slot: "Pest killing pet", options: [pet("HEDGEHOG", "Hedgehog", ANY_TIER)] },
     ],
     requires: [gardenUnlocked, skillAt("farming", 40, "Farming")],
     buildUp: [
@@ -411,7 +411,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
     what: "Farm one crop on full Garden plots and sell it.",
     kit: [
       { slot: "Armor", options: FARM_ARMOR },
-      { slot: "Pet", options: [pet("RABBIT", "Rabbit pet", ANY_TIER), pet("MOOSHROOM_COW", "Mooshroom Cow pet"), pet("ELEPHANT", "Elephant pet")] },
+      { slot: "Pet", options: [pet("RABBIT", "Rabbit", ANY_TIER), pet("MOOSHROOM_COW", "Mooshroom Cow"), pet("ELEPHANT", "Elephant")] },
     ],
     requires: [gardenUnlocked],
     buildUp: [

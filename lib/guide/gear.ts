@@ -15,6 +15,8 @@ interface Option {
   ids: string[];
   /** Guides name this option; others only count as "you already have this rung". */
   recommended?: boolean;
+  /** For pets: the species alone ("Tiger"), used when naming the rarity the player owns. */
+  petName?: string;
 }
 
 export interface Rung {
@@ -251,19 +253,19 @@ export const LADDERS: readonly Ladder[] = [
         label: "Epic or better damage pet",
         stage: 1,
         options: [
-          { name: "Tiger", ids: ["TIGER"], recommended: true },
-          { name: "Lion", ids: ["LION"] },
-          { name: "Wolf", ids: ["WOLF"] },
-          { name: "Enderman", ids: ["ENDERMAN"] },
+          { name: "Epic or Legendary Tiger", petName: "Tiger", ids: ["TIGER"], recommended: true },
+          { name: "Epic or better Lion", petName: "Lion", ids: ["LION"] },
+          { name: "Epic or better Wolf", petName: "Wolf", ids: ["WOLF"] },
+          { name: "Epic or better Enderman", petName: "Enderman", ids: ["ENDERMAN"] },
         ],
-        note: "Only Epic rarity and above counts here.",
+        note: "Rarity sets a pet's stats and perks, so only Epic and above counts here.",
       },
       {
         label: "Dragon pet",
         stage: 4,
         options: [
-          { name: "Ender Dragon", ids: ["ENDER_DRAGON"], recommended: true },
-          { name: "Golden Dragon", ids: ["GOLDEN_DRAGON"], recommended: true },
+          { name: "Epic or Legendary Ender Dragon", petName: "Ender Dragon", ids: ["ENDER_DRAGON"], recommended: true },
+          { name: "Legendary Golden Dragon", petName: "Golden Dragon", ids: ["GOLDEN_DRAGON"], recommended: true },
         ],
       },
     ],
@@ -289,12 +291,17 @@ export interface GearAdvice {
 }
 
 const GOOD_PET_TIERS = new Set(["EPIC", "LEGENDARY", "MYTHIC"]);
+const PET_TIER_ORDER = ["EPIC", "LEGENDARY", "MYTHIC"];
 
 function findOwned(ladder: Ladder, rung: Rung, s: PlayerSnapshot): OwnedRung | null {
   for (const option of rung.options) {
     if (ladder.kind === "pet") {
-      if (s.pets.all.some((pet) => option.ids.includes(pet.type) && GOOD_PET_TIERS.has(pet.tier))) {
-        return { rung, name: option.name, place: "", items: [] };
+      // Name the best rarity they own, e.g. "Legendary Wolf".
+      const best = s.pets.all
+        .filter((pet) => option.ids.includes(pet.type) && GOOD_PET_TIERS.has(pet.tier))
+        .sort((a, b) => PET_TIER_ORDER.indexOf(b.tier) - PET_TIER_ORDER.indexOf(a.tier))[0];
+      if (best) {
+        return { rung, name: `${best.tier[0]}${best.tier.slice(1).toLowerCase()} ${option.petName ?? option.name}`, place: "", items: [] };
       }
       continue;
     }

@@ -45,10 +45,37 @@ function ownsOption(option: KitOption, s: PlayerSnapshot): boolean {
   return setPieces(option.prefix).filter((piece) => ids.has(piece)).length >= 3;
 }
 
+const RARITIES = ["COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"];
+const lower = (tier: string) => tier.toLowerCase();
+
+/** The best qualifying rarity of a pet the player owns, or null. */
+function ownedPetTier(option: Extract<KitOption, { kind: "pet" }>, s: PlayerSnapshot): string | null {
+  const tiers = option.tiers ?? GOOD_PET_TIERS;
+  const owned = s.pets.all.filter((pet) => pet.type === option.type && tiers.includes(pet.tier)).map((pet) => pet.tier);
+  return owned.sort((a, b) => RARITIES.indexOf(b) - RARITIES.indexOf(a))[0] ?? null;
+}
+
+function petNote(option: KitOption, owned: boolean, prices: PriceBook, s?: PlayerSnapshot): string | null {
+  if (option.kind !== "pet") return null;
+  if (owned && s) {
+    const tier = ownedPetTier(option, s);
+    return tier ? `yours is ${lower(tier)}` : null;
+  }
+  // Which rarity the cheapest qualifying listing is.
+  let best: { tier: string; price: number } | null = null;
+  for (const tier of option.tiers ?? GOOD_PET_TIERS) {
+    const price = prices.pet(option.type, [tier]);
+    if (price !== null && (!best || price < best.price)) best = { tier, price };
+  }
+  return best ? `cheapest listing is ${lower(best.tier)}` : null;
+}
+
 export type OptionStatus = "owned" | "needed" | "upgrade" | "alternative" | "covered";
 
 export interface KitRow {
   name: string;
+  /** For pets: the rarity the player owns, or the rarity of the cheapest listing. */
+  note: string | null;
   /** Cheapest live route in coins; null when there is no price. */
   cost: number | null;
   crafted: boolean;
@@ -106,6 +133,7 @@ export function kitCost(method: MoneyMethod, prices: PriceBook | null, s?: Playe
     const floor = ownedIndex >= 0 ? ownedIndex : pick;
     const rows: KitRow[] = options.map((option, index) => ({
       name: option.name,
+      note: petNote(option, ownedFlags[index], prices, s),
       cost: quotes[index]?.cost ?? null,
       crafted: quotes[index]?.crafted ?? false,
       status: ownedFlags[index]

@@ -37,9 +37,9 @@ const STATUS: Record<KitRow["status"], string> = {
 };
 
 function price(row: KitRow) {
-  if (row.status === "owned") return "";
+  if (row.status === "owned") return row.note ?? "";
   if (row.cost === null) return "no live price";
-  return `${formatCoins(row.cost)}${row.crafted ? ", craft" : ""}`;
+  return `${formatCoins(row.cost)}${row.crafted ? ", craft" : ""}${row.note ? `, ${row.note}` : ""}`;
 }
 
 /** Every item a method uses, slot by slot: what is owned, the basic pick, and the upgrades. */
