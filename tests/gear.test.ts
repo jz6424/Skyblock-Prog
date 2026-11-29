@@ -122,6 +122,22 @@ describe("museum", () => {
     ]);
   });
 
+  it("reads the personal vault and keeps accessories that have no uuid", () => {
+    const gear = readGear({
+      inventory: {
+        ender_chest_contents: blob([
+          stack("WOLF_RING", "Wolf Ring", {}, ""),
+          stack("ENCHANTED_COBBLESTONE", "Enchanted Cobblestone", {}, ""),
+        ]),
+        personal_vault_contents: blob([stack("HEGEMONY_ARTIFACT", "Hegemony Artifact")]),
+      },
+    })!;
+    expect(gear.items.map((item) => `${item.id}@${item.place}`)).toEqual([
+      "WOLF_RING@ender chest",
+      "HEGEMONY_ARTIFACT@personal vault",
+    ]);
+  });
+
   it("works without a museum", () => {
     expect(readGear({ inventory: {} }, null)?.items).toEqual([]);
   });

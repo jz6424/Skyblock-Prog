@@ -1,9 +1,12 @@
+import accessoryData from "../data/accessories.json";
 import { decodeInventory, type NbtValue } from "./nbt";
 
 type Json = Record<string, unknown>;
 type Compound = { [key: string]: NbtValue };
 
-export type ItemPlace = "worn" | "wardrobe" | "inventory" | "ender chest" | "backpack" | "museum";
+export type ItemPlace = "worn" | "wardrobe" | "inventory" | "ender chest" | "backpack" | "personal vault" | "museum";
+
+const ACCESSORY_IDS = new Set(Object.keys(accessoryData.items));
 
 export interface OwnedItem {
   /** SkyBlock item id, e.g. `POWER_WITHER_CHESTPLATE`. */
@@ -115,6 +118,8 @@ export function readGear(member: Json, museum?: Json | null): GearData | null {
     found.push(...readItems(backpack, "backpack").map((item) => ({ ...item, backpack: number })));
   }
 
+  found.push(...readItems(child(inventory, "personal_vault_contents"), "personal vault"));
+
   // Donated items stay listed while borrowed; the copy in the inventory is seen first.
   for (const donation of [
     ...Object.values((child(museum, "items") as Json) ?? {}),
@@ -130,8 +135,8 @@ export function readGear(member: Json, museum?: Json | null): GearData | null {
     if (uuid) {
       if (seen.has(uuid)) continue;
       seen.add(uuid);
-    } else {
-      // Items without a uuid are stackables and materials, not gear.
+    } else if (!ACCESSORY_IDS.has(item.id)) {
+      // Items without a uuid are stackables and materials, not gear. Some old accessories have none.
       continue;
     }
     items.push(item);

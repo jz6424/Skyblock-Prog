@@ -182,19 +182,29 @@ export function Accessories({ report, dataDate }: { report: AccessoryReport; dat
         <p className="muted">Live prices are still loading. Reload in a minute to see what each point of power costs.</p>
       )}
 
-      {report.toMove.length > 0 && (
+      <h3>Not in your bag ({report.toMove.length})</h3>
+      {report.toMove.length > 0 ? (
         <>
-          <h3>Not in your bag ({report.toMove.length})</h3>
-          <p className="muted">These give no Accessory Power until they are in your accessory bag.</p>
+          <p className="muted">
+            You own these, they are not duplicates, and they give no Accessory Power until they are in your
+            accessory bag.
+          </p>
           <ul className="acc-rows">
             {report.toMove.map((entry) => (
               <li key={`${entry.id}-${entry.where}`} className={`rarity-${entry.rarity.toLowerCase()}`}>
                 <span className="acc-row-name">{entry.name}</span> in your {entry.where}
-                {entry.bagHas && <span className="muted">, replaces {entry.bagHas}</span>}
+                <span className="muted">
+                  , +{entry.power} power{entry.bagHas && `, replaces ${entry.bagHas}`}
+                </span>
               </li>
             ))}
           </ul>
         </>
+      ) : (
+        <p className="muted">
+          None found. We checked your inventory, ender chest, backpacks and personal vault for accessories that
+          your bag lacks. Island chests, sacks and the Rift are not visible to the API.
+        </p>
       )}
 
       {report.spare.length > 0 && (
@@ -248,7 +258,7 @@ export function Accessories({ report, dataDate }: { report: AccessoryReport; dat
       )}
       <p className="goal-foot">
         Missing accessories show the first version of each line, cheapest rarity first. Only the accessory bag
-        gives power; your inventory, ender chest and backpacks are checked for strays and duplicates. R marks a recombobulated accessory. Accessory list and how-to-obtain lines from Hypixel&apos;s item data, and upgrade
+        gives power; your inventory, ender chest, backpacks and personal vault are checked for strays and duplicates. R marks a recombobulated accessory. Accessory list and how-to-obtain lines from Hypixel&apos;s item data, and upgrade
         paths from the NotEnoughUpdates data repo, as of {dataDate}.
       </p>
     </div>

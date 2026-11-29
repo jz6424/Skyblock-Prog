@@ -84,7 +84,7 @@ target), an optional `blockedBy` prerequisite, a priority and its sources.
 - Gear ladders cover combat armor, weapons, mining tools and combat pets only; no farming, fishing
   or mining armor, or equipment pieces
 - Vampire slayer weapons (the Rift inventory is not read); armor and pets per fight
-- Items in island chests and the personal vault are not read (the museum is)
+- Items in island chests, sacks and the Rift are not read (the personal vault and museum are)
 - Net worth, collections tiers, museum, bestiary, Heart of the Forest goals
 - Persistent cache or rate-limit handling beyond a 3 minute in-memory cache
 
