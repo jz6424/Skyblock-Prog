@@ -368,6 +368,24 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
             </>
           )}
 
+          <details className="steps all-methods">
+            <summary>
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              All {money.all.length} methods and where you stand
+            </summary>
+            <p className="muted">
+              Every method, best-paying first, including ones left out above because you can&apos;t afford the
+              setup yet or because they pay less than what you can already do.
+            </p>
+            <ul className="goals">
+              {money.all.map((status) => (
+                <MethodCard key={status.method.id} status={status} />
+              ))}
+            </ul>
+          </details>
+
           <h2 id="progress">Roadmap progress</h2>
           <ul className="stage-list">
             {plan.stages.map(({ stage, done, total }) => (

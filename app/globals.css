@@ -263,6 +263,9 @@ ol.goals > .goal h3::after { content: counter(goal); float: right; margin-left: 
   .npc-tip { position: fixed; left: 16px; right: 16px; top: auto; bottom: 16px; width: auto; }
 }
 
+.all-methods { margin-top: 16px; }
+.all-methods > .muted { margin: 8px 0 12px; max-width: 64ch; }
+
 /* Hover video */
 .video { position: relative; display: inline-block; }
 .video-link {
