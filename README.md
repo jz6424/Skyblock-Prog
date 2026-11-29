@@ -53,6 +53,7 @@ few days; apply for a personal key for anything long-running. The key is only us
 | `lib/guide/accessory-quests.ts` | Quest and trial accessories (Ring of Love, Campfire badges): steps and tips from the wiki, with the player's current step |
 | `lib/guide/crafting.ts`, `lib/data/recipes.json` | Craft-or-buy comparison from NotEnoughUpdates recipes at live prices; regenerate with `node scripts/update-recipes.mjs --neu-items <clone>/items` |
 | `lib/guide/spending.ts` | Ordered spending plan: what the player's coins cover today and how long the rest takes to save for |
+| `lib/guide/npcs.ts`, `lib/data/npcs.json` | NPC islands and coordinates, name matching in text, and the mini map; regenerate with `node scripts/update-npcs.mjs --neu-items <clone>/items` |
 | `lib/guide/roadmap.ts` | The guide itself as data: stages, goals, gear, sources |
 | `lib/guide/engine.ts` | Evaluates goals against a snapshot and orders the plan |
 | `lib/demo/profile.ts` | Sample profile in the raw API shape |

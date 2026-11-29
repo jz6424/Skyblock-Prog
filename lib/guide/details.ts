@@ -96,7 +96,7 @@ const STEPS: Record<string, string[]> = {
     "Use the Wizard Portal in the Hub's Wizard Tower",
   ],
   "garden-5": [
-    "At SkyBlock level 5, talk to Sam in the Hub to unlock the Garden",
+    "At SkyBlock level 5, talk to Sam on your Private Island to unlock the Garden",
     "Clear plots and plant crops",
     "Serve the visitors who arrive. Accepted offers give Garden XP and Copper",
     "Farm each crop to reach its crop milestones, which also give Garden XP",
@@ -231,6 +231,9 @@ const STEPS: Record<string, string[]> = {
     "Taming goes past 50 by sacrificing pets to George",
   ],
 };
+
+/** Exposed so tests can check the text links the NPCs it names. */
+export const STEPS_FOR_TEST: Readonly<Record<string, string[]>> = STEPS;
 
 const POWER_STEPS = [
   "Move any accessory that is outside your accessory bag into it",

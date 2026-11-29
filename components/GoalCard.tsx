@@ -2,6 +2,7 @@ import type { GoalDetail } from "@/lib/guide/details";
 import type { EvaluatedGoal } from "@/lib/guide/engine";
 import { STAGES } from "@/lib/guide/roadmap";
 import { Bar, SourceLinks, formatWhole } from "./ui";
+import { Annotated } from "./Annotated";
 
 function measureText(item: EvaluatedGoal) {
   const { current, target, unit } = item.measure;
@@ -22,13 +23,15 @@ function Steps({ detail }: { detail?: GoalDetail }) {
       </summary>
       {detail.facts.map((fact) => (
         <p key={fact} className="steps-fact">
-          {fact}
+          <Annotated text={fact} />
         </p>
       ))}
       {detail.steps.length > 0 && (
         <ol>
           {detail.steps.map((step) => (
-            <li key={step}>{step}</li>
+            <li key={step}>
+              <Annotated text={step} />
+            </li>
           ))}
         </ol>
       )}
@@ -39,7 +42,10 @@ function Steps({ detail }: { detail?: GoalDetail }) {
             {detail.list.items.map((entry) => (
               <li key={entry.name} className={entry.rarity ? `rarity-${entry.rarity.toLowerCase()}` : undefined}>
                 <span className="dot" />
-                <span className="steps-item">{entry.name}</span> <span className="steps-meta">{entry.meta}</span>
+                <span className="steps-item">{entry.name}</span>{" "}
+                <span className="steps-meta">
+                  <Annotated text={entry.meta} />
+                </span>
               </li>
             ))}
           </ul>
@@ -60,8 +66,12 @@ export function TooltipGoal({ item, detail }: { item: EvaluatedGoal; detail?: Go
         <span className="dot" />
         {item.goal.area}, {stage.name.toLowerCase()}
       </p>
-      <p>{item.goal.why}</p>
-      <p className="tooltip-how">{item.goal.how}</p>
+      <p>
+        <Annotated text={item.goal.why} />
+      </p>
+      <p className="tooltip-how">
+        <Annotated text={item.goal.how} />
+      </p>
       <div className="tooltip-progress">
         <Bar value={item.progress} label={`${item.goal.title} progress`} />
         <span>{measureText(item)}</span>
@@ -90,8 +100,12 @@ export function GoalItem({ item, detail }: { item: EvaluatedGoal; detail?: GoalD
         <>
           <Bar value={item.progress} label={`${item.goal.title} progress`} />
           {item.blockedBy && <p className="goal-blocked">{item.blockedBy}</p>}
-          <p>{item.goal.why}</p>
-          <p className="goal-how">{item.goal.how}</p>
+          <p>
+            <Annotated text={item.goal.why} />
+          </p>
+          <p className="goal-how">
+            <Annotated text={item.goal.how} />
+          </p>
           <Steps detail={detail} />
           <p className="goal-foot">
             {item.goal.ruleOfThumb && "Rule of thumb. "}

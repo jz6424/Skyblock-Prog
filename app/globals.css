@@ -237,6 +237,32 @@ ol.goals > .goal h3::after { content: counter(goal); float: right; margin-left: 
 
 .plan h3.sub { margin: 24px 0 0; }
 
+/* NPC names: hover, focus or tap for where they stand */
+.npc { position: relative; border-bottom: 1px dashed currentColor; cursor: help; }
+.npc:focus-visible { outline-offset: 1px; }
+.npc-tip {
+  display: none; position: absolute; left: 0; top: 100%; z-index: 5; width: 264px; margin-top: 4px; padding: 12px;
+  gap: 4px; text-align: left; white-space: normal; cursor: default;
+  font: 400 14px/20px var(--body); color: var(--text);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-card);
+  box-shadow: 0 8px 24px rgb(27 28 30 / 0.16);
+}
+.npc:hover > .npc-tip, .npc:focus > .npc-tip, .npc:focus-within > .npc-tip { display: grid; }
+.npc-name { font-weight: 500; }
+.npc-where { color: var(--text-2); }
+.npc-map { width: 100%; height: auto; margin: 4px 0; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-chip); }
+.npc-dots { fill: none; stroke: var(--text-3); stroke-width: 3; stroke-linecap: round; opacity: 0.5; }
+.npc-here { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.npc-north { font: 400 9px var(--body); fill: var(--text-3); }
+.npc-note { color: var(--text-3); font-size: 12px; line-height: 16px; }
+.npc-tip a { font-size: 13px; color: var(--accent-ink); }
+.tooltip .npc-tip a { color: var(--accent-ink); }
+@media (max-width: 720px) {
+  /* On a phone the card sits at the bottom of the screen so it never runs off the side. */
+  .npc { position: static; }
+  .npc-tip { position: fixed; left: 16px; right: 16px; top: auto; bottom: 16px; width: auto; }
+}
+
 /* Hover video */
 .video { position: relative; display: inline-block; }
 .video-link {

@@ -1,5 +1,6 @@
 import { stageName, type GearAdvice } from "@/lib/guide/gear";
 import { SourceLinks } from "./ui";
+import { Annotated } from "./Annotated";
 
 const orList = (names: string[]) =>
   names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`;
@@ -35,7 +36,11 @@ export function GearCard({ advice }: { advice: GearAdvice }) {
               <strong>Next: {next.rung.label}.</strong> {next.picks.length > 0 && `Get ${orList(next.picks)}.`}
             </p>
             {next.blockedBy && <p className="goal-blocked">{next.blockedBy}</p>}
-            {next.rung.note && <p className="goal-how">{next.rung.note}</p>}
+            {next.rung.note && (
+              <p className="goal-how">
+                <Annotated text={next.rung.note} />
+              </p>
+            )}
             {next.ahead && !next.blockedBy && (
               <p className="muted">Guides list this as {stageName(next.rung.stage)} gear.</p>
             )}

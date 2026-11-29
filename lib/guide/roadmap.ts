@@ -408,7 +408,7 @@ export const GOALS: readonly Goal[] = [
     area: "Skills",
     title: "Garden level 5",
     why: "The Garden is where you level Farming, and it earns coins at every stage.",
-    how: "Talk to Sam in the Hub at SkyBlock level 5, then serve visitors and hit crop milestones.",
+    how: "Talk to Sam on your Private Island at SkyBlock level 5, then serve visitors and hit crop milestones.",
     measure: (s) => ({ current: s.garden ? Math.min(s.garden.level, 5) : 0, target: 5, unit: "level" }),
     blockedBy: (s) => (s.skyblockLevel < 5 ? "Needs SkyBlock level 5" : null),
     priority: 45,

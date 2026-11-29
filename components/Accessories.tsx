@@ -1,5 +1,6 @@
 import type { AccessoryRef, AccessoryReport } from "@/lib/guide/accessories";
 import { formatCoins } from "@/lib/guide/pricing";
+import { Annotated } from "./Annotated";
 
 const rarityName = (rarity: string) => rarity[0] + rarity.slice(1).toLowerCase();
 
@@ -124,13 +125,17 @@ export function Accessories({ report, dataDate }: { report: AccessoryReport; dat
                 </summary>
                 <ol>
                   {quest.next.map((line) => (
-                    <li key={line}>{line}</li>
+                    <li key={line}>
+                      <Annotated text={line} />
+                    </li>
                   ))}
                 </ol>
                 <p className="steps-list-title">Tips</p>
                 <ul className="quest-tips">
                   {quest.tips.map((tip) => (
-                    <li key={tip}>{tip}</li>
+                    <li key={tip}>
+                      <Annotated text={tip} />
+                    </li>
                   ))}
                 </ul>
                 <p className="steps-note">
@@ -165,7 +170,11 @@ export function Accessories({ report, dataDate }: { report: AccessoryReport; dat
                     {buy.name}
                     {buy.from && <span className="goal-foot">upgrade from {buy.from}</span>}
                     <span className="goal-foot">{buy.route}</span>
-                    {buy.obtain && buy.via === "buy" && <span className="goal-foot">{buy.obtain}</span>}
+                    {buy.obtain && buy.via === "buy" && (
+                      <span className="goal-foot">
+                        <Annotated text={buy.obtain} />
+                      </span>
+                    )}
                   </th>
                   <td>+{buy.gain}</td>
                   <td>

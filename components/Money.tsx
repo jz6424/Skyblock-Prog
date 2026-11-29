@@ -11,6 +11,7 @@ import {
 import { formatCoins, type PriceBook } from "@/lib/guide/pricing";
 import { STAGES } from "@/lib/guide/roadmap";
 import { VideoHover } from "./VideoHover";
+import { Annotated } from "./Annotated";
 
 const KIND = { active: "Active", passive: "Passive", flipping: "Trading" } as const;
 const CONFIDENCE = {
@@ -72,7 +73,9 @@ export function MethodDetail({ method, status, kit }: { method: MoneyMethod; sta
       )}
       <ol>
         {method.buildUp.map((step) => (
-          <li key={step}>{step}</li>
+          <li key={step}>
+            <Annotated text={step} />
+          </li>
         ))}
       </ol>
       {shownKit && <Kit kit={shownKit} personal={Boolean(status?.kit)} />}
