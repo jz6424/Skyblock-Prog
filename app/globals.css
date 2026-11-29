@@ -236,6 +236,11 @@ ol.goals > .goal h3::after { content: counter(goal); float: right; margin-left: 
 .tooltip .steps-list .dot { background: var(--tone); }
 
 .plan h3.sub { margin: 24px 0 0; }
+.spend { counter-reset: spend; }
+ol.goals.spend > .goal { counter-increment: spend; }
+ol.goals.spend > .goal h3::after { content: counter(spend); float: right; margin-left: 12px; color: var(--text-3); font-weight: 400; }
+.spend-now { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--accent-ink); }
+.goal.is-now { border-color: var(--accent); }
 
 /* Value tables: power per coin and museum XP per coin */
 .value { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); overflow: hidden; font-size: 15px; }

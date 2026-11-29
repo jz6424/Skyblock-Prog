@@ -40,6 +40,8 @@ export interface MoneyMethod {
   setupEstimated: boolean;
   confidence: Confidence;
   what: string;
+  /** Only available during an event or a mayor's term, so it can't be relied on for income. */
+  eventOnly?: boolean;
   /** The gear the method needs, checked against what the player owns and priced live. */
   kit?: KitSlot[];
   /** Hard gates the API can check. */

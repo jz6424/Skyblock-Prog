@@ -6,6 +6,7 @@ import { GearCard } from "@/components/GearCard";
 import { GoalItem, TooltipGoal } from "@/components/GoalCard";
 import { MethodCard } from "@/components/Money";
 import { Museum } from "@/components/Museum";
+import { Spending } from "@/components/Spending";
 import { StageTrack } from "@/components/StageTrack";
 import { Bar, LevelRow, Panel, SearchForm, formatCompact, formatWhole } from "@/components/ui";
 import { ACCESSORY_DATA_DATE, buildAccessoryReport } from "@/lib/guide/accessories";
@@ -16,6 +17,7 @@ import { buildGearAdvice } from "@/lib/guide/gear";
 import { buildMoneyPlan } from "@/lib/guide/money";
 import { MUSEUM_DATA_DATE, buildMuseumReport } from "@/lib/guide/museum";
 import { loadPrices } from "@/lib/hypixel/prices";
+import { buildSpendingPlan } from "@/lib/guide/spending";
 import { findDuplicateGear } from "@/lib/guide/storage";
 import { LookupError } from "@/lib/hypixel/client";
 import { loadSnapshot } from "@/lib/lookup";
@@ -173,6 +175,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
   const money = buildMoneyPlan(s, prices);
   const accessories = s.gear ? buildAccessoryReport(s.gear.accessories, s.gear.items, prices) : null;
   const museum = s.gear && s.museumDonated ? buildMuseumReport(s.museumDonated, s.gear.items, prices) : null;
+  const spending = buildSpendingPlan(s, plan.stage.index, { money, accessories, museum, gear, prices });
   const detail = (item: EvaluatedGoal) => goalDetail(item.goal, s, { accessories, fights });
   const [first, ...rest] = plan.next;
   const base = `/player/${encodeURIComponent(s.demo ? "demo" : s.player.name)}`;
@@ -219,6 +222,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
         <div className="plan">
           <nav className="sections" aria-label="On this page">
             <a href="#next">Next goals</a>
+            {spending && <a href="#spending">Spending</a>}
             <a href="#gear">Gear</a>
             {fights && <a href="#fights">Fight weapons</a>}
             {fights && <a href="#duplicates">Duplicates</a>}
@@ -272,6 +276,13 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
                   </li>
                 )}
               </ul>
+            </>
+          )}
+
+          {spending && spending.items.length > 0 && (
+            <>
+              <h2 id="spending">What to spend coins on next</h2>
+              <Spending plan={spending} />
             </>
           )}
 

@@ -130,7 +130,10 @@ export function MethodCard({ status }: { status: MethodStatus }) {
             .join(", ")}
         </p>
       )}
-      <p>{method.what}</p>
+      <p>
+        {method.what}
+        {method.eventOnly && " Only available during the event."}
+      </p>
       <MethodDetail method={method} status={status} />
     </li>
   );

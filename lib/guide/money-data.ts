@@ -223,6 +223,7 @@ export const MONEY_METHODS: readonly MoneyMethod[] = [
   {
     id: "diana",
     name: "Mythological Ritual (Diana event)",
+    eventOnly: true,
     stage: 2,
     kind: "active",
     rate: [30, 60],

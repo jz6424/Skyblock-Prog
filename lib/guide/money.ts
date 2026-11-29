@@ -157,6 +157,8 @@ export interface MoneyPlan {
   now: MethodStatus[];
   /** Better-paying methods that need one or two more requirements, or more coins. */
   buildToward: MethodStatus[];
+  /** Every method with its status, best-paying first. */
+  all: MethodStatus[];
 }
 
 export function buildMoneyPlan(s: PlayerSnapshot, prices: PriceBook | null = null): MoneyPlan {
@@ -169,7 +171,7 @@ export function buildMoneyPlan(s: PlayerSnapshot, prices: PriceBook | null = nul
     .filter((status) => !ready(status) && status.missing.length <= 2 && mid(status.method.rate) > best)
     .sort((a, b) => a.missing.length - b.missing.length || mid(b.method.rate) - mid(a.method.rate))
     .slice(0, 4);
-  return { now, buildToward };
+  return { now, buildToward, all: ranked };
 }
 
 export const formatMillions = (value: number) =>
