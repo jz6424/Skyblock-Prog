@@ -7,6 +7,7 @@ import { GearCard } from "@/components/GearCard";
 import { GoalItem, TooltipGoal } from "@/components/GoalCard";
 import { MethodCard } from "@/components/Money";
 import { Museum } from "@/components/Museum";
+import { RiftGuide } from "@/components/RiftGuide";
 import { Spending } from "@/components/Spending";
 import { XpRadar } from "@/components/XpRadar";
 import { StageTrack } from "@/components/StageTrack";
@@ -19,6 +20,7 @@ import { FOCUSES, focusGoals, isFocus, type FocusId } from "@/lib/guide/focus";
 import { buildGearAdvice } from "@/lib/guide/gear";
 import { buildMoneyPlan } from "@/lib/guide/money";
 import { MUSEUM_DATA_DATE, buildMuseumReport } from "@/lib/guide/museum";
+import { RIFT_DATA_DATE, buildRiftGuide } from "@/lib/guide/rift";
 import { loadPrices } from "@/lib/hypixel/prices";
 import { buildSpendingPlan } from "@/lib/guide/spending";
 import { findDuplicateGear } from "@/lib/guide/storage";
@@ -182,7 +184,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
   const detail = (item: EvaluatedGoal) => goalDetail(item.goal, s, { accessories, fights });
   const focus: FocusId = isFocus(query.focus) ? query.focus : "recommended";
   const focusLabel = FOCUSES.find((option) => option.id === focus)!.label;
-  const [first, ...rest] = focus === "recommended" ? plan.next : focusGoals(plan, focus);
+  const [first, ...rest] = focus === "recommended" ? plan.next : focus === "rift" ? [] : focusGoals(plan, focus);
   const base = `/player/${encodeURIComponent(s.demo ? "demo" : s.player.name)}`;
 
   return (
@@ -238,7 +240,7 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
             <a href="#progress">Progress</a>
           </nav>
           <div className="next-head">
-            <h2 id="next">{focus === "recommended" ? "Do these next" : `Next for ${focusLabel.toLowerCase()}`}</h2>
+            <h2 id="next">{focus === "recommended" ? "Do these next" : focus === "rift" ? "The Rift Guide" : `Next for ${focusLabel.toLowerCase()}`}</h2>
             <FocusSelect action={`${base}#next`} focus={focus} profile={profileName} />
           </div>
           {focus === "recommended" && plan.catchUpCount > 0 && (
@@ -247,7 +249,9 @@ export default async function PlayerPage(props: PageProps<"/player/[name]">) {
               stages. They come first because they take little effort at your level. Open a goal to see its steps.
             </p>
           )}
-          {focus === "money" ? (
+          {focus === "rift" ? (
+            <RiftGuide guide={buildRiftGuide(s.rift)} rift={s.rift} level={s.skyblockLevel} dataDate={RIFT_DATA_DATE} />
+          ) : focus === "money" ? (
             <>
               <p className="muted">
                 The best-paying methods you qualify for, then ones worth building toward. The full list with

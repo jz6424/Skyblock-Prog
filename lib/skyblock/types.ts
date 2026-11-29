@@ -72,7 +72,16 @@ export interface PlayerSnapshot {
     reputation: number;
     faction: string | null;
   };
-  rift: { visited: boolean };
+  rift: {
+    visited: boolean;
+    /** Ids of in-game Rift Guide objectives marked complete. */
+    completed: string[];
+    /** Timecharms secured in the Rift Gallery. */
+    timecharms: number;
+    enigmaSouls: number;
+    /** Montezuma soul pieces found. */
+    catSouls: number;
+  };
   /** Human-readable notes about data the API didn't provide. */
   gaps: string[];
   fetchedAt: number;

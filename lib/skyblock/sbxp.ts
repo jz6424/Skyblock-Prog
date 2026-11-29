@@ -87,7 +87,7 @@ function museumXp(donated: readonly string[]): number {
 
 type Known = Pick<
   PlayerSnapshot,
-  "skills" | "slayers" | "dungeons" | "mining" | "garden" | "accessoryPower" | "museumDonated" | "crimsonIsle" | "fairySouls"
+  "skills" | "slayers" | "dungeons" | "mining" | "garden" | "accessoryPower" | "museumDonated" | "crimsonIsle" | "fairySouls" | "rift"
 >;
 
 export function computeSbXp(member: Json, profile: Json, known: Known): SbXp {
@@ -160,11 +160,15 @@ export function computeSbXp(member: Json, profile: Json, known: Known): SbXp {
   const misc = parts([
     ["Accessory bag upgrades", num(member, "accessory_bag_storage.bag_upgrades_purchased") * 2],
     ["Powers unlocked", list(member, "accessory_bag_storage.unlocked_powers").length * 15],
+    ["Timecharms", Math.min(8, known.rift.timecharms) * 100],
     ["Taming cap increases", Math.min(10, list(member, "pets_data.pet_care.pet_types_sacrificed").length) * 10],
   ]);
 
   // Story
-  const story = parts([["Objectives completed", Math.min(212, tasks.filter((task) => task.startsWith("OBJECTIVE_")).length * 5)]]);
+  const story = parts([
+    ["Objectives completed", Math.min(212, tasks.filter((task) => task.startsWith("OBJECTIVE_")).length * 5)],
+    ["Rift Guide objectives", Math.min(360, known.rift.completed.length * 3)],
+  ]);
 
   const build = (id: string, label: string, max: number, counted: XpPart[], notCounted: string[]): XpCategory => ({
     id,
@@ -179,11 +183,11 @@ export function computeSbXp(member: Json, profile: Json, known: Known): SbXp {
     build("core", "Core", 23564, core, ["Bank upgrades"]),
     build("slaying", "Slaying", 12295, slaying, ["Bestiary", "Boss collections", "Dragons", "Arachne", "Mythological creatures"]),
     build("skill", "Skill related", 9844, skill, ["Powder", "Commission milestones", "Crystal Nucleus runs", "Most Garden tasks", "Heart of the Forest", "Fishing"]),
-    build("misc", "Miscellaneous", 6409, misc, ["Attribute levels", "Abiphone contacts", "Timecharms", "Harp songs", "Community shop", "Faction reputation"]),
+    build("misc", "Miscellaneous", 6409, misc, ["Attribute levels", "Abiphone contacts", "Harp songs", "Community shop", "Faction reputation"]),
     build("dungeon", "Dungeons", 2760, dungeon, []),
     build("essence", "Essence shops", 2202, [], ["Every essence shop perk"]),
     build("event", "Events", 1439, event, ["Spooky Festival", "Hoppity's Hunt", "Jacob's contests", "Event perk shops"]),
-    build("story", "Story", 1132, story, ["Rift Guide", "Chapters"]),
+    build("story", "Story", 1132, story, ["Chapters"]),
   ];
 
   return {

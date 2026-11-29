@@ -72,6 +72,7 @@ takes up to a minute, and the price cache starts empty. A paid instance stays aw
 | `lib/guide/npcs.ts`, `lib/data/npcs.json` | NPC islands and coordinates, name matching in text, and the mini map; regenerate with `node scripts/update-npcs.mjs --neu-items <clone>/items` |
 | `lib/guide/focus.ts` | Activity filters for the next-goals list (mining, fishing, making money and so on) |
 | `lib/skyblock/sbxp.ts` | SkyBlock XP split by category, rebuilt from the tasks the API exposes, for the radar chart |
+| `lib/guide/rift.ts`, `lib/data/rift.json` | The in-game Rift Guide (9 areas, 120 objectives) with per-player completion; regenerate with `node scripts/update-rift.mjs` |
 | `lib/guide/roadmap.ts` | The guide itself as data: stages, goals, gear, sources |
 | `lib/guide/engine.ts` | Evaluates goals against a snapshot and orders the plan |
 | `lib/demo/profile.ts` | Sample profile in the raw API shape |

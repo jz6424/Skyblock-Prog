@@ -308,6 +308,21 @@ ol.goals > .goal h3::after { content: counter(goal); float: right; margin-left: 
 .radar-table td { text-align: right; }
 @media (max-width: 900px) { .radar-row { grid-template-columns: 1fr; } .radar-chart { max-width: 400px; margin: 0 auto; } }
 
+/* Rift Guide checklist */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rift-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 560px; margin-top: 4px; }
+.rift-area { padding: 4px 0; border-top: 1px solid var(--line); }
+.rift-area > summary { display: flex; width: 100%; margin-left: 0; padding: 8px; font-size: 15px; color: var(--text); }
+.rift-count { margin-left: auto; font-weight: 400; color: var(--text-2); }
+.rift-area .bar { margin: 4px 0 8px; }
+.rift-list { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 8px; font-size: 15px; line-height: 24px; max-width: 76ch; }
+.rift-list li { display: grid; grid-template-columns: 20px 1fr; gap: 8px; }
+.rift-mark { width: 16px; height: 16px; margin-top: 4px; border: 1px solid var(--line-strong); border-radius: 2px; font-size: 12px; line-height: 14px; text-align: center; }
+.rift-list li.is-done .rift-mark { color: #fff; background: var(--accent); border-color: var(--accent); }
+.rift-list li.is-done .rift-name { color: var(--text-3); }
+.rift-name { font-weight: 500; }
+.rift-desc { color: var(--text-2); }
+
 /* Hover video */
 .video { position: relative; display: inline-block; }
 .video-link {

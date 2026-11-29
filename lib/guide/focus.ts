@@ -2,8 +2,8 @@ import type { EvaluatedGoal, Plan } from "./engine";
 
 /**
  * "What do you feel like doing?" filters for the next-goals list.
- * Every goal belongs to at least one focus; `money` is handled by the
- * money methods instead of goals.
+ * Every goal belongs to at least one focus; `money` shows the money
+ * methods and `rift` the in-game Rift Guide instead of goals.
  */
 
 export const FOCUSES = [
@@ -16,6 +16,7 @@ export const FOCUSES = [
   { id: "foraging", label: "Foraging" },
   { id: "fishing", label: "Fishing" },
   { id: "accessories", label: "Accessories" },
+  { id: "rift", label: "The Rift" },
   { id: "account", label: "Levels and collecting" },
   { id: "money", label: "Making money" },
 ] as const;
@@ -37,6 +38,7 @@ export function goalFocuses(id: string): FocusId[] {
   if (/^foraging-/.test(id)) return ["foraging"];
   if (/^fishing-/.test(id)) return ["fishing"];
   if (/^power-/.test(id)) return ["accessories"];
+  if (id === "rift") return ["rift", "account"];
   return ["account"];
 }
 

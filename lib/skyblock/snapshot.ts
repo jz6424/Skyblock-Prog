@@ -243,7 +243,15 @@ export function buildSnapshot(input: SnapshotInput): PlayerSnapshot {
       : null,
     garden,
     crimsonIsle: { kuudraTier, reputation, faction: typeof faction === "string" ? faction : null },
-    rift: { visited: num(member, "player_stats.rift.visits") > 0 },
+    rift: {
+      visited: num(member, "player_stats.rift.visits") > 0,
+      completed: Object.entries(obj(member, "objectives") ?? {})
+        .filter(([id, state]) => id.startsWith("rift_") && (state as Json | null)?.status === "COMPLETE")
+        .map(([id]) => id),
+      timecharms: list(member, "rift.gallery.secured_trophies").length,
+      enigmaSouls: list(member, "rift.enigma.found_souls").length,
+      catSouls: list(member, "rift.dead_cats.found_cats").length,
+    },
     gaps,
     fetchedAt: input.now ?? Date.now(),
     demo: input.demo ?? false,

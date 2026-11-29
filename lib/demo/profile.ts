@@ -72,6 +72,13 @@ export const DEMO_PROFILES = [
         },
         nether_island_player_data: { kuudra_completed_tiers: {}, mages_reputation: 0, barbarians_reputation: 0 },
         player_stats: { rift: { visits: 6 } },
+        rift: { gallery: { secured_trophies: [{ type: "wyldly_supreme" }] }, enigma: { found_souls: ["a", "b", "c"] }, dead_cats: { found_cats: ["first"] } },
+        objectives: {
+          rift_accessory_1: { status: "COMPLETE" },
+          rift_boat_1: { status: "COMPLETE" },
+          rift_enigma_original: { status: "COMPLETE" },
+          rift_bughunter: { status: "ACTIVE" },
+        },
         pets_data: {
           pets: [
             { type: "TIGER", tier: "EPIC", exp: 9_200_000, active: true },
