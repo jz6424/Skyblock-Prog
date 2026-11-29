@@ -24,6 +24,22 @@ few days; apply for a personal key for anything long-running. The key is only us
 | `npm test` | Unit tests (XP tables, profile parser, plan engine) |
 | `npm run lint` | ESLint |
 
+## Host it privately on Render
+
+The repository includes a `render.yaml` blueprint and an optional password gate.
+
+1. Sign in at [render.com](https://render.com) with GitHub and give it access to this repository.
+2. Choose **New**, then **Blueprint**, and pick this repository and the branch to deploy.
+3. When asked, enter `HYPIXEL_API_KEY` (your Hypixel key) and `SITE_PASSWORD` (any password you choose).
+4. Deploy. Render gives you an `onrender.com` address. The browser asks for a password; any username
+   works with the password you set.
+
+Every push to the deployed branch redeploys the site. Without `SITE_PASSWORD` the site is open to
+anyone with the address. `/api/health` is left open so Render can check the server is up.
+
+On Render's free plan the server sleeps after about 15 minutes without visits. The next visit then
+takes up to a minute, and the price cache starts empty. A paid instance stays awake.
+
 ## Pages
 
 - `/` name search

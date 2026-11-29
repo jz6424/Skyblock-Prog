@@ -1,0 +1,18 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Creates one always-on Node web service that redeploys on every push.
+services:
+  - type: web
+    name: skyblock-prog
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Entered by hand in the Render dashboard; never committed.
+      - key: HYPIXEL_API_KEY
+        sync: false
+      - key: SITE_PASSWORD
+        sync: false
